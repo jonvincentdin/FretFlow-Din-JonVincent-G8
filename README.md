@@ -50,6 +50,10 @@ their own profile and preferences. Django staff accounts use a separate Admin
 dashboard; entering another role's dashboard URL returns 403. Logout uses a
 CSRF-protected POST.
 
+The Admin dashboard's **View Accounts** link opens an in-app account list with
+username and email search. Each result has its own account detail page. These
+pages require staff access; they do not open Django's administration site.
+
 Create the site's administrator privately:
 
 ```powershell
@@ -108,8 +112,8 @@ supplied brand palette and loads before the component styles on every page.
 The shared UI now uses its dark background, orange actions, typography and
 control tokens directly. Account and dashboard layouts adapt to phone widths.
 
-Planning, design and verification documents are kept locally and excluded
-from version control.
+The Project Development 2 completion report is in `docs/`. Working planning,
+design and verification notes remain local and excluded from version control.
 
 This is a local development setup with `DEBUG=True`. Production deployment and
 its hosting/security configuration belong to the final project step.
