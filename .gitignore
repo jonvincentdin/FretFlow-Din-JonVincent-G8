@@ -14,7 +14,6 @@ media/
 supabase/.temp/
 .taste-skill/
 .impeccable/
-docs/
 *.[mM][dD]
 !README.md
 .tmp/
