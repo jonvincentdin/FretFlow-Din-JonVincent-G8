@@ -4,10 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.shortcuts import redirect, render
+from django.db.models import Q
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, ProfileForm, RegistrationForm
+from .models import User
 
 
 class SignInView(LoginView):
@@ -55,6 +58,32 @@ def admin_dashboard(request):
     if not request.user.is_staff:
         raise PermissionDenied
     return render(request, 'accounts/admin_dashboard.html')
+
+
+@login_required
+@require_http_methods(['GET'])
+def admin_accounts(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    query = request.GET.get('q', '').strip()[:150]
+    accounts = User.objects.order_by('-date_joined', '-pk')
+    if query:
+        accounts = accounts.filter(Q(username__icontains=query) | Q(email__icontains=query))
+    page = Paginator(accounts, 20).get_page(request.GET.get('page'))
+    return render(request, 'accounts/admin_accounts.html', {
+        'page_obj': page, 'query': query, 'account_count': User.objects.count(),
+    })
+
+
+@login_required
+@require_http_methods(['GET'])
+def admin_account_detail(request, pk):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    account = get_object_or_404(User, pk=pk)
+    return render(request, 'accounts/admin_account_detail.html', {
+        'account': account, 'song_count': account.songs.count(),
+    })
 
 
 @login_required

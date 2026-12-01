@@ -111,6 +111,49 @@ class AccountTests(TestCase):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(reverse('accounts:member_dashboard')).status_code, 403)
 
+    def test_view_accounts_opens_fretflow_directory_and_detail(self):
+        self.client.force_login(self.admin)
+        dashboard = self.client.get(reverse('accounts:admin_dashboard'))
+        directory_url = reverse('accounts:admin_accounts')
+        self.assertContains(dashboard, f'href="{directory_url}"')
+        self.assertNotContains(dashboard, 'admin:accounts_user_changelist')
+        directory = self.client.get(directory_url)
+        self.assertEqual(directory.status_code, 200)
+        self.assertTemplateUsed(directory, 'accounts/admin_accounts.html')
+        self.assertContains(directory, self.member.username)
+        detail = self.client.get(reverse('accounts:admin_account_detail', args=[self.member.pk]))
+        self.assertTemplateUsed(detail, 'accounts/admin_account_detail.html')
+        self.assertContains(detail, self.member.email)
+        self.assertContains(detail, 'Member')
+
+    def test_account_directory_is_staff_only(self):
+        urls = [reverse('accounts:admin_accounts'),
+                reverse('accounts:admin_account_detail', args=[self.member.pk])]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 302)
+                self.client.force_login(self.member)
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.client.logout()
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(urls[0]).status_code, 405)
+        self.assertEqual(self.client.get(reverse('accounts:admin_account_detail', args=[999999])).status_code, 404)
+
+    def test_account_directory_search_and_pagination(self):
+        self.client.force_login(self.admin)
+        searched = self.client.get(reverse('accounts:admin_accounts'), {'q': 'teacher@example.com'})
+        self.assertContains(searched, self.other.username)
+        self.assertNotContains(searched, self.member.username)
+        User.objects.bulk_create([
+            User(username=f'viewer{i:02}', email=f'viewer{i:02}@example.com')
+            for i in range(22)
+        ])
+        first = self.client.get(reverse('accounts:admin_accounts'), {'q': 'viewer'})
+        self.assertEqual(len(first.context['page_obj']), 20)
+        self.assertContains(first, '?q=viewer&amp;page=2')
+        second = self.client.get(reverse('accounts:admin_accounts'), {'q': 'viewer', 'page': 2})
+        self.assertEqual(len(second.context['page_obj']), 2)
+
     def test_profile_only_updates_the_signed_in_member(self):
         self.client.force_login(self.member)
         response = self.client.post(reverse('accounts:profile'), {

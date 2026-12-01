@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Accounts · FretFlow{% endblock %}
+{% block content %}
+    <div class="page-heading account-page-heading">
+        <div><h1>Accounts</h1><p class="muted">{{ account_count }} registered account{{ account_count|pluralize }} in FretFlow.</p></div>
+    </div>
+    <form method="get" class="account-search" role="search">
+        <div class="field"><label for="account-query">Search accounts</label><input id="account-query" type="search" name="q" value="{{ query }}" maxlength="150" placeholder="Username or email"></div>
+        <button class="button" type="submit">Search</button>
+        {% if query %}<a href="{% url 'accounts:admin_accounts' %}">Clear</a>{% endif %}
+    </form>
+    {% if page_obj %}
+        <ul class="admin-account-list" aria-label="Accounts">
+            {% for account in page_obj %}
+                <li class="admin-account-row">
+                    <div class="admin-account-identity"><a href="{% url 'accounts:admin_account_detail' account.pk %}">{{ account.username }}</a><span class="muted">{{ account.email }}</span></div>
+                    <span>{% if account.is_staff %}Admin{% else %}Member{% endif %}</span>
+                    <span class="muted">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span>
+                    <a class="admin-account-open" href="{% url 'accounts:admin_account_detail' account.pk %}">View account</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="account-list-empty"><h2>No accounts found</h2><p>{% if query %}Try a different username or email.{% else %}Accounts will appear here after registration.{% endif %}</p></div>
+    {% endif %}
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="account-pagination" aria-label="Account pages">
+            {% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}
