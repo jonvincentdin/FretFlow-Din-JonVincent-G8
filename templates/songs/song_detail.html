@@ -6,7 +6,23 @@
         <div><h1>{{ song.title }}</h1>{% if song.artist %}<p class="song-artist muted">{{ song.artist }}</p>{% endif %}</div>
         <a class="button" href="{% url 'songs:edit' song.pk %}">Edit song</a>
     </div>
-    <div class="sheet-heading"><h2>Song sheet</h2><span class="muted">Plain-text view</span></div>
-    <pre class="song-sheet" tabindex="0" role="region" aria-label="Song sheet; scroll horizontally for long lines"><code>{{ song.content }}</code></pre>
+    <div class="sheet-heading"><h2>Chart</h2><span class="muted">Chords over lyrics, tabs aligned</span></div>
+    <div class="chart-sheet" role="region" aria-label="Formatted song chart">
+        {% for block in chart_blocks %}
+            {% if block.kind == 'chords' %}
+                <div class="chart-line chart-chords">{% for part in block.parts %}<span class="chart-part"><span class="chart-chord">{{ part.chord }}</span><span class="chart-lyric">{{ part.lyric }}</span></span>{% endfor %}</div>
+            {% elif block.kind == 'tab' %}
+                <pre class="chart-tab" tabindex="0" role="region" aria-label="Tablature; scroll horizontally for long lines"><code>{{ block.text }}</code></pre>
+            {% elif block.kind == 'blank' %}
+                <div class="chart-blank" aria-hidden="true"></div>
+            {% else %}
+                <div class="chart-line chart-text">{{ block.text }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <details class="chart-source">
+        <summary>View original text</summary>
+        <pre class="song-sheet" tabindex="0" role="region" aria-label="Original song sheet; scroll horizontally for long lines"><code>{{ song.content }}</code></pre>
+    </details>
     <div class="song-footer"><span class="muted">Last edited {{ song.updated_at|date:'M j, Y' }}</span><a class="danger-link" href="{% url 'songs:delete' song.pk %}">Delete song</a></div>
 {% endblock %}
