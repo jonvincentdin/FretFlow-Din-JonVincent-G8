@@ -148,12 +148,15 @@ p { max-width: 65ch; }
 .account-search { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
 .account-search .field { flex: 1 1 280px; max-width: 440px; margin: 0; }
 .account-search > a { align-self: center; }
-.admin-account-list { list-style: none; padding: 0; margin: 0; }
-.admin-account-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, .6fr) minmax(90px, .6fr) auto; align-items: center; gap: 20px; padding: 19px 0; border-bottom: 1px solid var(--border); }
+.admin-account-list { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.admin-account-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 24px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.admin-account-row:last-child { border-bottom: 0; }
 .admin-account-identity { display: grid; gap: 4px; min-width: 0; }
 .admin-account-identity a { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .admin-account-identity span { font-size: 13px; overflow-wrap: anywhere; }
-.admin-account-open { font-size: 14px; white-space: nowrap; }
+.admin-account-meta { display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.admin-account-role { min-width: 56px; color: var(--text); }
+.admin-account-open { justify-self: end; font-size: 14px; white-space: nowrap; }
 .account-list-empty { padding: 32px; background: var(--surface); border-radius: var(--radius); }
 .account-list-empty p { color: var(--muted); margin-bottom: 0; }
 .account-pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; margin-top: 28px; font-size: 14px; }
@@ -211,8 +214,10 @@ p { max-width: 65ch; }
     .dashboard-grid .setup-grid { grid-template-columns: 1fr; gap: 22px; }
     .account-search .field { max-width: none; flex-basis: 100%; }
     .account-search .button { min-height: 44px; }
-    .admin-account-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+    .admin-account-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px; }
     .admin-account-identity { grid-column: 1 / -1; }
+    .admin-account-meta { grid-column: 1; grid-row: 2; gap: 12px; }
+    .admin-account-role { min-width: 0; }
     .admin-account-open { grid-column: 2; grid-row: 2; }
     .account-detail-panel { padding: 22px; }
     .account-detail-grid { grid-template-columns: 1fr; gap: 18px; }
