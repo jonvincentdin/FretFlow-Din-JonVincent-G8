@@ -3,14 +3,14 @@
 {% block content %}
     <div class="page-heading dashboard-heading">
         <div><h1>Administration</h1><p class="muted">Keep FretFlow ready for the people who play.</p></div>
-        <a class="button" href="{% url 'admin:index' %}">Open administration</a>
+        <a class="button" href="{% url 'accounts:admin_accounts' %}">View accounts</a>
     </div>
     <div class="dashboard-grid">
     <section class="workspace-panel admin-panel" aria-labelledby="admin-title">
         <h2 id="admin-title">Accounts &amp; permissions</h2>
-        <p>Use Django administration to manage the records available to your account.</p>
-        <ul class="admin-notes"><li>Administrator access is assigned privately.</li><li>Member song libraries remain scoped to their owners.</li><li>Your available actions follow your account permissions.</li></ul>
-        {% if perms.accounts.view_user %}<a href="{% url 'admin:accounts_user_changelist' %}">View accounts</a>{% endif %}
+        <p>Open the account directory to review each member or staff account in FretFlow.</p>
+        <ul class="admin-notes"><li>Accounts have their own detail pages.</li><li>Member song libraries remain private to their owners.</li><li>Administrator access is assigned privately.</li></ul>
+        <a href="{% url 'accounts:admin_accounts' %}">Open account directory</a>
     </section>
     <section class="workspace-panel" aria-labelledby="account-title">
         <h2 id="account-title">Your account</h2>
