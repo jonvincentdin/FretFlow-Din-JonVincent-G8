@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import SongForm
 from .models import Song
+from .chart import format_chart
 
 
 def member_required(view):
@@ -50,7 +51,9 @@ def song_create(request):
 @require_http_methods(['GET'])
 def song_detail(request, pk):
     song = get_object_or_404(Song, owner=request.user, pk=pk)
-    return render(request, 'songs/song_detail.html', {'song': song})
+    return render(request, 'songs/song_detail.html', {
+        'song': song, 'chart_blocks': format_chart(song.content),
+    })
 
 
 @member_required

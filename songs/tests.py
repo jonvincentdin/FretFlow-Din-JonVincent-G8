@@ -1,13 +1,39 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from .models import Song
+from .chart import format_chart
 
 User = get_user_model()
+
+
+class ChartFormatterTests(SimpleTestCase):
+    def test_bracketed_chords_stay_with_the_following_lyric(self):
+        blocks = format_chart('Before [Am]take your time [G/B]tonight')
+        self.assertEqual(blocks, [{
+            'kind': 'chords', 'parts': [
+                {'chord': '', 'lyric': 'Before '},
+                {'chord': 'Am', 'lyric': 'take your time '},
+                {'chord': 'G/B', 'lyric': 'tonight'},
+            ],
+        }])
+
+    def test_tab_strings_scroll_as_one_aligned_block(self):
+        blocks = format_chart('e|--0--3--|\nB|--1--0--|\nG|--0--0--|\nVerse')
+        self.assertEqual(blocks[0], {
+            'kind': 'tab', 'text': 'e|--0--3--|\nB|--1--0--|\nG|--0--0--|',
+        })
+        self.assertEqual(blocks[1], {'kind': 'text', 'text': 'Verse'})
+
+    def test_unknown_brackets_and_blank_lines_remain_visible(self):
+        blocks = format_chart('[Verse 1]\n\n[H]Unknown [C]known')
+        self.assertEqual(blocks[0], {'kind': 'text', 'text': '[Verse 1]'})
+        self.assertEqual(blocks[1], {'kind': 'blank'})
+        self.assertEqual(blocks[2]['parts'][0], {'chord': '', 'lyric': '[H]Unknown '})
 
 
 class SongTests(TestCase):
@@ -61,6 +87,14 @@ class SongTests(TestCase):
         sheet = '  [C]   [G]\n\te|---0---3---|\n\n'
         self.client.post(reverse('songs:create'), self.data(content=sheet))
         self.assertEqual(Song.objects.get(title='Evening exercise').content, sheet)
+
+    def test_saved_song_renders_formatted_chart_and_original_source(self):
+        response = self.client.get(self.song.get_absolute_url())
+        self.assertContains(response, 'Formatted song chart')
+        self.assertContains(response, 'chart-chord">C</span>')
+        self.assertContains(response, 'chart-chord">G</span>')
+        self.assertContains(response, 'View original text')
+        self.assertContains(response, '[C] Play a little [G] longer.')
 
     def test_sheet_and_metadata_length_limits(self):
         response = self.client.post(reverse('songs:create'), self.data(title='t' * 201, artist='a' * 151, content='x' * 50001))

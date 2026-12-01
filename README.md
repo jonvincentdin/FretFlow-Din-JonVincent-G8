@@ -2,8 +2,9 @@
 
 A Django workspace for guitar practice and live performance.
 
-Accounts and a private song library are available. Chart tools and setlists
-are planned for later steps.
+Accounts and a private song library are available. Saved bracketed chords and
+ASCII tabs render as readable charts. Transposition, diagrams and setlists are
+planned for later steps.
 
 ## Run on Windows
 
@@ -29,8 +30,8 @@ Generate a signing key with:
 
 Use the PostgreSQL **Session pooler** URI from Supabase's Connect panel, with
 `?sslmode=require`. URL-encode special characters in its password. A Supabase
-API key cannot replace this PostgreSQL connection. Name the Supabase project
-**FretFlow**; its managed database normally keeps the name `postgres`.
+API key cannot replace this PostgreSQL connection. The linked Supabase project
+is **Fretora**; its managed database keeps the name `postgres`.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\setup_supabase.py
@@ -57,10 +58,18 @@ Create the site's administrator privately:
 
 No default administrator or shared password is included.
 
+In Git Bash, activate `.venv` and run `python manage.py createsuperuser`.
+If an old database URL was exported in that shell, run `unset DATABASE_URL
+SUPABASE_URL` first so Django reads the current `.env` values.
+
 ## Song library
 
-Members can add a title, optional artist, and a plain-text chord sheet or ASCII
-tab. The editor preserves spacing and accepts up to 50,000 characters. Search
+Members can add a title, optional artist, and a chord sheet or ASCII tab.
+Place a chord marker such as `[Am]` before the lyric it belongs to. The song
+page displays that chord above the lyric; consecutive ASCII tab lines keep
+their alignment in one horizontally scrollable staff. Unknown markers remain
+visible as text. The original source is available on the same page.
+The editor preserves spacing and accepts up to 50,000 characters. Search
 matches titles and artists; the library pages through 20 songs at a time.
 The dashboard shows the Member's real song total and five most recent edits.
 
@@ -68,9 +77,11 @@ Every read, edit and delete is scoped to the signed-in Member. Another Member's
 song URL returns 404; staff accounts cannot open the Member song workspace.
 Deletion requires a confirmation page and a CSRF-protected POST.
 
-The sheet is currently a plain-text view. Long lines scroll inside the sheet
-instead of wrapping or widening the page. Formatting, transposition, diagrams,
-auto-scrolling and setlists belong to later steps.
+Chart formatting uses the saved Song record in the private `fretflow` PostgreSQL
+schema. Create, view, edit and delete all work through member pages; the chart
+updates from the saved content on every view. Long tab lines scroll within the
+chart instead of widening the page. Transposition, diagrams, auto-scrolling
+and setlists belong to later steps.
 
 ## Checks
 

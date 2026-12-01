@@ -1,7 +1,7 @@
 {% extends 'songs/base.html' %}
 {% block title %}{% if song %}Edit song{% else %}Add a song{% endif %} · FretFlow{% endblock %}
 {% block content %}
-    <div class="page-heading"><h1>{% if song %}Edit your song{% else %}Add a song{% endif %}</h1><p class="muted">Keep your original chord sheet or tablature in one place.</p></div>
+    <div class="page-heading"><h1>{% if song %}Edit your song{% else %}Add a song{% endif %}</h1><p class="muted">Save a chord sheet or tablature and read it as a formatted chart.</p></div>
     <form method="post" class="song-form">
         {% csrf_token %}
         {{ form.non_field_errors }}
