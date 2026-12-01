@@ -32,6 +32,20 @@ textarea { font: inherit; caret-color: var(--accent); }
 .sheet-heading > span { font-size: 13px; }
 .song-sheet { white-space: pre; overflow: auto; max-width: 100%; padding: 24px; margin: 0; background: var(--surface); border-radius: var(--radius); }
 .song-sheet code { font: inherit; }
+.chart-sheet { max-width: 100%; padding: 28px; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.chart-line, .chart-tab { font: 15px/1.7 var(--font-mono); }
+.chart-line { min-height: 1.7em; }
+.chart-text { white-space: break-spaces; overflow-wrap: anywhere; }
+.chart-chords { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.chart-part { display: inline-flex; flex-direction: column; max-width: 100%; min-width: 0; vertical-align: top; }
+.chart-chord { color: var(--accent); font-weight: 700; min-height: 1.7em; }
+.chart-lyric { white-space: break-spaces; overflow-wrap: anywhere; }
+.chart-tab { max-width: 100%; margin: 0; overflow-x: auto; white-space: pre; tab-size: 4; }
+.chart-tab code { font: inherit; }
+.chart-blank { min-height: 1.2em; }
+.chart-source { margin-top: 20px; }
+.chart-source summary { color: var(--accent); cursor: pointer; font-size: 14px; width: fit-content; min-height: 44px; align-content: center; }
+.chart-source .song-sheet { margin-top: 12px; }
 .song-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); margin-top: 24px; font-size: 14px; }
 .danger-link { color: var(--negative); }
 .danger-link:hover { color: var(--text); }
@@ -53,6 +67,7 @@ textarea { font: inherit; caret-color: var(--accent); }
     .song-row { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
     .song-updated { text-align: left; }
     .song-sheet { padding: 20px; }
+    .chart-sheet { padding: 20px; }
     .sheet-heading { flex-wrap: wrap; }
     .library-empty { padding: 24px; }
 }
