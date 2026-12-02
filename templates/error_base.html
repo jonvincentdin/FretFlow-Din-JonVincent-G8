@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FretFlow{% endblock %}</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "Instrument Sans", system-ui, sans-serif;
+            color: #fff;
+            background: #0b0b0f;
+        }
+        * { box-sizing: border-box; }
+        body {
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            place-items: center;
+            background: radial-gradient(ellipse at 18% 0, rgb(247 147 30 / 12%), transparent 42%), #0b0b0f;
+        }
+        .error-card {
+            width: min(100%, 760px);
+            padding: clamp(32px, 7vw, 64px);
+            border: 1px solid #2a2a2f;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #1a1a1f, #111115);
+            box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+        }
+        .wordmark {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 650;
+            letter-spacing: -.025em;
+        }
+        .brand-mark {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #f7931e, #fbbf24);
+            transform: rotate(45deg);
+        }
+        .error-code {
+            display: inline-block;
+            margin: 44px 0 18px;
+            padding: 7px 13px;
+            border: 1px solid #513819;
+            border-radius: 999px;
+            color: #fbbf24;
+            background: #251b11;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .08em;
+        }
+        h1 {
+            margin: 0 0 14px;
+            font-size: clamp(32px, 6vw, 52px);
+            font-weight: 550;
+            letter-spacing: -.04em;
+            line-height: 1.08;
+        }
+        .description {
+            max-width: 46ch;
+            margin: 0;
+            color: #a1a1aa;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+        .return-link {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 32px;
+            padding: 0 20px;
+            border-radius: 8px;
+            color: #0b0b0f;
+            background: #f7931e;
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+        .return-link:hover { background: #fbbf24; }
+        .return-link:focus-visible { outline: 3px solid #fbbf24; outline-offset: 4px; }
+        @media (max-width: 480px) {
+            body { padding: 16px; }
+            .error-card { border-radius: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="error-card" aria-labelledby="error-title">
+        <div class="wordmark"><span class="brand-mark" aria-hidden="true"></span>FretFlow</div>
+        <p class="error-code">{% block error_code %}{% endblock %}</p>
+        <h1 id="error-title">{% block heading %}{% endblock %}</h1>
+        <p class="description">{% block description %}{% endblock %}</p>
+        <a class="return-link" href="/">Return to FretFlow</a>
+    </main>
+</body>
+</html>
