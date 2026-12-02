@@ -21,7 +21,9 @@ If you run `py manage.py runserver` without activating `.venv`, install the
 requirements for that Python interpreter too: `py -m pip install -r requirements.txt`.
 An error such as `No module named 'dj_database_url'` means that interpreter
 is missing the project dependencies.
-Set `DJANGO_SECRET_KEY`, `DATABASE_URL` and `SUPABASE_URL` in `.env`.
+Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DATABASE_URL` and `SUPABASE_URL` in
+`.env`. Keep `DJANGO_DEBUG=False` except during local development; set it to
+`True` when you need Django's development diagnostics.
 Generate a signing key with:
 
 ```powershell
@@ -41,7 +43,8 @@ is **Fretora**; its managed database keeps the name `postgres`.
 Open <http://127.0.0.1:8000/>. The setup script invokes Supabase CLI v3 to
 create the private `fretflow` schema, then runs Django migrations. Django owns
 application-table migrations; do not add the private schema to the Data API's
-exposed schemas. No SQLite database is used.
+exposed schemas. The app runtime uses PostgreSQL; the isolated test runner uses
+an in-memory SQLite database and never connects to hosted application data.
 
 ## Accounts
 
@@ -94,14 +97,11 @@ and setlists belong to later steps.
 .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
 
-Run the account and song suites against a **separate, disposable PostgreSQL instance**.
-Its database user needs permission to create a test database. Django creates
-and drops that test database; this command does not use the hosted app schema.
-
 ```powershell
-$env:TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/postgres'
-.\.venv\Scripts\python.exe manage.py test accounts songs --settings=fretflow.test_settings --noinput
+.\.venv\Scripts\python.exe manage.py test
 ```
+
+The test command uses its isolated in-memory database and does not load `.env`.
 
 The templates use a locally hosted Instrument Sans font. Its license is in
 `static/accounts/fonts/OFL.txt`.
@@ -115,5 +115,6 @@ control tokens directly. Account and dashboard layouts adapt to phone widths.
 The Project Development 2 completion report is in `docs/`. Working planning,
 design and verification notes remain local and excluded from version control.
 
-This is a local development setup with `DEBUG=True`. Production deployment and
-its hosting/security configuration belong to the final project step.
+`DEBUG` is controlled by `DJANGO_DEBUG` in `.env` and defaults to `False`.
+Production deployment and its hosting/security configuration belong to the
+final project step.
