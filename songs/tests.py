@@ -1,9 +1,10 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.views.defaults import server_error
 
 from .models import Song
 from .chart import format_chart
@@ -34,6 +35,21 @@ class ChartFormatterTests(SimpleTestCase):
         self.assertEqual(blocks[0], {'kind': 'text', 'text': '[Verse 1]'})
         self.assertEqual(blocks[1], {'kind': 'blank'})
         self.assertEqual(blocks[2]['parts'][0], {'chord': '', 'lyric': '[H]Unknown '})
+
+
+@override_settings(DEBUG=False)
+class ErrorPageTests(SimpleTestCase):
+    def test_unknown_url_uses_custom_404_page(self):
+        response = self.client.get('/missing-page/')
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'Page not found', status_code=404)
+        self.assertNotIn('Traceback', response.content.decode())
+
+    def test_server_error_uses_custom_500_page_without_traceback(self):
+        response = server_error(RequestFactory().get('/'))
+        self.assertEqual(response.status_code, 500)
+        self.assertContains(response, 'Something went wrong', status_code=500)
+        self.assertNotIn('Traceback', response.content.decode())
 
 
 class SongTests(TestCase):
@@ -149,6 +165,14 @@ class SongTests(TestCase):
                     self.assertEqual(self.client.post(url, self.data()).status_code, 404)
         self.private.refresh_from_db()
         self.assertEqual(self.private.title, 'Private lesson')
+
+    def test_missing_song_id_returns_404_for_reads_and_writes(self):
+        for action in ('detail', 'edit', 'delete'):
+            url = reverse(f'songs:{action}', args=[999999])
+            with self.subTest(action=action):
+                self.assertEqual(self.client.get(url).status_code, 404)
+                if action != 'detail':
+                    self.assertEqual(self.client.post(url, self.data()).status_code, 404)
 
     def test_edit_updates_song_but_keeps_owner_and_creation_time(self):
         created = self.song.created_at

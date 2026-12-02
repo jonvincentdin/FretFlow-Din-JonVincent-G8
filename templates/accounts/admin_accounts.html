@@ -14,8 +14,10 @@
             {% for account in page_obj %}
                 <li class="admin-account-row">
                     <div class="admin-account-identity"><a href="{% url 'accounts:admin_account_detail' account.pk %}">{{ account.username }}</a><span class="muted">{{ account.email }}</span></div>
-                    <span>{% if account.is_staff %}Admin{% else %}Member{% endif %}</span>
-                    <span class="muted">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span>
+                    <div class="admin-account-meta">
+                        <span class="admin-account-role">{% if account.is_staff %}Admin{% else %}Member{% endif %}</span>
+                        <span>{% if account.is_active %}Active{% else %}Inactive{% endif %}</span>
+                    </div>
                     <a class="admin-account-open" href="{% url 'accounts:admin_account_detail' account.pk %}">View account</a>
                 </li>
             {% endfor %}
