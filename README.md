@@ -43,7 +43,8 @@ is **Fretora**; its managed database keeps the name `postgres`.
 Open <http://127.0.0.1:8000/>. The setup script invokes Supabase CLI v3 to
 create the private `fretflow` schema, then runs Django migrations. Django owns
 application-table migrations; do not add the private schema to the Data API's
-exposed schemas. No SQLite database is used.
+exposed schemas. The app runtime uses PostgreSQL; the isolated test runner uses
+an in-memory SQLite database and never connects to hosted application data.
 
 ## Accounts
 
@@ -96,14 +97,11 @@ and setlists belong to later steps.
 .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
 
-Run the account and song suites against a **separate, disposable PostgreSQL instance**.
-Its database user needs permission to create a test database. Django creates
-and drops that test database; this command does not use the hosted app schema.
-
 ```powershell
-$env:TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/postgres'
-.\.venv\Scripts\python.exe manage.py test accounts songs --settings=fretflow.test_settings --noinput
+.\.venv\Scripts\python.exe manage.py test
 ```
+
+The test command uses its isolated in-memory database and does not load `.env`.
 
 The templates use a locally hosted Instrument Sans font. Its license is in
 `static/accounts/fonts/OFL.txt`.
