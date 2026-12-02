@@ -19,7 +19,8 @@ from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env')
+if os.environ.get('DJANGO_TESTING') != '1':
+    load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -80,18 +81,26 @@ WSGI_APPLICATION = 'fretflow.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': dj_database_url.parse(
-        os.environ.get('DATABASE_URL') or 'postgresql://postgres@localhost:5432/FretFlow',
-        conn_max_age=60,
-        conn_health_checks=True,
-    ),
-}
-if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
-    raise ValueError('FretFlow requires a PostgreSQL DATABASE_URL.')
-DATABASES['default'].setdefault('OPTIONS', {})['connect_timeout'] = 5
-# Keep Django's authentication tables outside Supabase's exposed public schema.
-DATABASES['default']['OPTIONS']['options'] = '-c search_path=fretflow'
+if os.environ.get('DJANGO_TESTING') == '1':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': ':memory:',
+        },
+    }
+else:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            os.environ.get('DATABASE_URL') or 'postgresql://postgres@localhost:5432/FretFlow',
+            conn_max_age=60,
+            conn_health_checks=True,
+        ),
+    }
+    if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+        raise ValueError('FretFlow requires a PostgreSQL DATABASE_URL.')
+    DATABASES['default'].setdefault('OPTIONS', {})['connect_timeout'] = 5
+    # Keep Django's authentication tables outside Supabase's exposed public schema.
+    DATABASES['default']['OPTIONS']['options'] = '-c search_path=fretflow'
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login'
