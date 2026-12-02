@@ -6,7 +6,11 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'fretflow.settings')
+    if len(sys.argv) > 1 and sys.argv[1] == 'test':
+        os.environ['DJANGO_TESTING'] = '1'
+        os.environ['DJANGO_SETTINGS_MODULE'] = 'fretflow.test_settings'
+    else:
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'fretflow.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
