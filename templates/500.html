@@ -1,16 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Something went wrong · FretFlow</title>
-</head>
-<body>
-    <main>
-        <p>FretFlow</p>
-        <h1>Something went wrong</h1>
-        <p>We could not complete your request. Please try again later.</p>
-        <a href="/">Return to FretFlow</a>
-    </main>
-</body>
-</html>
+{% extends "error_base.html" %}
+
+{% block title %}Something went wrong · FretFlow{% endblock %}
+{% block error_code %}ERROR 500{% endblock %}
+{% block heading %}Something went wrong{% endblock %}
+{% block description %}We could not complete your request. Please try again later.{% endblock %}
