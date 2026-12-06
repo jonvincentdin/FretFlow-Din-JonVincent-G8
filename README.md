@@ -4,9 +4,10 @@ A Django workspace for guitar practice and live performance.
 
 Deployment Link: https://fretflow-din-jonvincent-g8.onrender.com/
 
-Accounts and a private song library are available. Saved bracketed chords and
-ASCII tabs render as readable charts. Transposition, diagrams and setlists are
-planned for later steps.
+The `develop` branch implements private songs, chart transposition, capo
+suggestions, custom chord diagrams, auto-scroll, setlists, and Stage View.
+The public Render URL currently runs the earlier `main` release. The final
+`develop` to `main` merge and redeployment are pending the owner's approval.
 
 ## Run on Windows
 
@@ -77,11 +78,13 @@ SUPABASE_URL` first so Django reads the current `.env` values.
 
 ## Song library
 
-Members can add a title, optional artist, and a chord sheet or ASCII tab.
+Members can add a title, optional artist, original key, tempo, duration, and a
+chord sheet or ASCII tab.
 Place a chord marker such as `[Am]` before the lyric it belongs to. The song
-page displays that chord above the lyric; consecutive ASCII tab lines keep
-their alignment in one horizontally scrollable staff. Unknown markers remain
-visible as text. The original source is available on the same page.
+page displays that chord above the lyric; valid six-line ASCII tab staves keep
+their alignment in one horizontally scrollable block. Unknown chord markers and
+malformed tabs remain visible with a warning. The original source is available
+on the same page.
 The editor preserves spacing and accepts up to 50,000 characters. Search
 matches titles and artists; the library pages through 20 songs at a time.
 The dashboard shows the Member's real song total and five most recent edits.
@@ -93,8 +96,26 @@ Deletion requires a confirmation page and a CSRF-protected POST.
 Chart formatting uses the saved Song record in the private `fretflow` PostgreSQL
 schema. Create, view, edit and delete all work through member pages; the chart
 updates from the saved content on every view. Long tab lines scroll within the
-chart instead of widening the page. Transposition, diagrams, auto-scrolling
-and setlists belong to later steps.
+chart instead of widening the page. A song cannot reuse the same title and
+artist in one member's library.
+
+## Chart and performance tools
+
+The song page transposes recognized chords by -11 to +11 semitones and displays
+capo shapes for frets 0 to 12. Notes use the member's sharp or flat preference.
+Up to three capo frets are suggested by how many open chord shapes they produce.
+The saved sheet stays unchanged. Click, hover, or focus a chord for its vector
+diagram. Eight common open shapes are built in; members can save up to 50
+private custom voicings. A missing shape reports "Diagram unavailable".
+
+Auto-scroll requires a song duration of 30 to 1800 seconds and uses the song's
+tempo or the member's default. Members can start, pause, resume, and adjust
+speed from 40 to 240 BPM. Manual scrolling pauses the reader.
+
+Setlists contain up to 50 owned songs. Members can add, remove, and reorder
+songs; set a key, capo, and BPM for one setlist entry; and start a dark Stage
+View with next/previous controls and auto-scroll. Only one Stage View is active
+per member, and signing out ends it.
 
 ## Checks
 
@@ -140,7 +161,17 @@ Session pooler `DATABASE_URL` privately in Render. Its automatically supplied
 HTTPS origins. The database URL must use SSL and point to the existing private
 `fretflow` schema configured in Django.
 
-After the `develop` to `main` deployment on December 6, 2026, the public home
-and login pages, Django admin CSS, and site CSS returned HTTP 200; an invalid
-URL returned the custom HTTP 404 page. Private-window account and song workflow
-checks and evaluator test-account details still need to be recorded.
+The earlier `main` deployment on December 6, 2026 returned HTTP 200 for the
+public home and login pages, Django admin CSS, and site CSS; an invalid URL
+returned the custom HTTP 404 page. The new release requires another deployment,
+hosted migrations, private-window login/core-feature checks, and test accounts
+for Member and Admin before submission. Do not treat the older live site as
+verification of the new `develop` features.
+
+## Final SRS
+
+The current release-candidate SRS is in
+[`docs/FretFlow-Din-JonVincent-G8-SRS.pdf`](docs/FretFlow-Din-JonVincent-G8-SRS.pdf).
+Its cover has the Deployment Link and GitHub Repository Link. It follows the
+provided SRS template's sections and describes the implementation in `develop`.
+Its release note must be updated after the final `main` deployment is verified.
