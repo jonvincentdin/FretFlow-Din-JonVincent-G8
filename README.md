@@ -122,5 +122,25 @@ The Project Development 2 completion report is in `docs/`. Working planning,
 design and verification notes remain local and excluded from version control.
 
 `DEBUG` is controlled by `DJANGO_DEBUG` in `.env` and defaults to `False`.
-Production deployment and its hosting/security configuration belong to the
-final project step.
+
+## Render deployment
+
+The public service is at the Deployment Link above. Render deploys the `main`
+branch as a Python Web Service with the repository root as its working directory.
+Use these commands in the Render service settings:
+
+```text
+Build: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+Start: gunicorn fretflow.wsgi:application --bind 0.0.0.0:$PORT
+```
+
+Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, and the Supabase PostgreSQL
+Session pooler `DATABASE_URL` privately in Render. Its automatically supplied
+`RENDER_EXTERNAL_HOSTNAME` is included in Django's allowed hosts and trusted
+HTTPS origins. The database URL must use SSL and point to the existing private
+`fretflow` schema configured in Django.
+
+After the `develop` to `main` deployment on December 6, 2026, the public home
+and login pages, Django admin CSS, and site CSS returned HTTP 200; an invalid
+URL returned the custom HTTP 404 page. Private-window account and song workflow
+checks and evaluator test-account details still need to be recorded.
