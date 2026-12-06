@@ -42,7 +42,7 @@
       }
       art.append(svg);
     }
-    document.querySelectorAll('.chord-button').forEach(button => button.addEventListener('click', () => {
+    function showDiagram(button, focusClose = false) {
       lastButton = button;
       const chord = button.dataset.chord;
       const choices = diagrams[chord] || [];
@@ -56,8 +56,13 @@
         art.prepend(select);
       }
       viewer.hidden = false;
-      viewer.querySelector('.diagram-close').focus();
-    }));
+      if (focusClose) viewer.querySelector('.diagram-close').focus();
+    }
+    document.querySelectorAll('.chord-button').forEach(button => {
+      button.addEventListener('mouseenter', () => showDiagram(button));
+      button.addEventListener('focus', () => showDiagram(button));
+      button.addEventListener('click', () => showDiagram(button, true));
+    });
     viewer.querySelector('.diagram-close').addEventListener('click', () => { viewer.hidden = true; lastButton?.focus(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !viewer.hidden) { viewer.hidden = true; lastButton?.focus(); } });
   }
