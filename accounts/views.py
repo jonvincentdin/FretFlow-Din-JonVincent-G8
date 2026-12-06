@@ -21,6 +21,13 @@ class SignInView(LoginView):
     authentication_form = LoginForm
     redirect_authenticated_user = True
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.request.session['login_started_at'] = timezone.now().timestamp()
+        self.request.session.set_expiry(24 * 60 * 60)
+        StageSession.objects.filter(owner=self.request.user, status=StageSession.Status.ACTIVE).update(status=StageSession.Status.ENDED, ended_at=timezone.now())
+        return response
+
 
 class SignOutView(LogoutView):
     def post(self, request, *args, **kwargs):
@@ -42,6 +49,8 @@ def register(request):
             form.add_error(None, 'That username or email was just taken. Please choose another.')
         else:
             login(request, user)
+            request.session['login_started_at'] = timezone.now().timestamp()
+            request.session.set_expiry(24 * 60 * 60)
             messages.success(request, 'Your account is ready. Welcome to FretFlow!')
             return redirect('accounts:dashboard')
     return render(request, 'accounts/register.html', {'form': form})
