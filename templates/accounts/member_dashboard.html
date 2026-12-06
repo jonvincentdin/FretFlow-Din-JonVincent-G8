@@ -25,7 +25,8 @@
             <div><dt>Chord spelling</dt><dd>{{ user.get_preferred_accidentals_display }}</dd></div>
             <div><dt>Default tempo</dt><dd class="tempo-value">{{ user.default_bpm }} <span class="unit">BPM</span></dd></div>
         </dl>
-        <p class="setup-note">Your starting preferences for the chart tools coming next.</p>
+        <p class="setup-note">These preferences are used in your charts and Stage View.</p>
     </section>
+    <section class="preferences-summary" aria-labelledby="setlists-title"><div class="section-heading"><h2 id="setlists-title">Setlists</h2><a href="{% url 'setlists:list' %}">Open setlists</a></div><p class="muted">{{ setlist_count }} setlist{{ setlist_count|pluralize }}</p>{% if active_stage %}<p><a href="{% url 'setlists:stage' active_stage.setlist.pk %}">Resume {{ active_stage.setlist.name }} Stage View</a></p>{% endif %}{% for setlist in recent_setlists %}<p><a href="{{ setlist.get_absolute_url }}">{{ setlist.name }}</a></p>{% endfor %}</section>
     </div>
 {% endblock %}

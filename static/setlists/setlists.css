@@ -1,0 +1,9 @@
+.setlist-entries { padding: 0; margin: 16px 0; list-style: none; }
+.setlist-entry { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.setlist-entry strong { font-weight: 600; }
+.setlist-entry p { margin: 4px 0 0; font-size: 13px; }
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.entry-actions form { margin: 0; }
+.entry-actions button { min-width: 38px; min-height: 38px; border: 1px solid var(--control); border-radius: 7px; background: var(--surface); color: var(--text); cursor: pointer; }
+.entry-actions button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 760px) { .setlist-entry { align-items: flex-start; flex-direction: column; } }

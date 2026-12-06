@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts.apps.AccountsConfig',
     'songs.apps.SongsConfig',
+    'setlists.apps.SetlistsConfig',
 ]
 
 MIDDLEWARE = [
