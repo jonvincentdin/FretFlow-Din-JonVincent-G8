@@ -59,6 +59,18 @@ textarea { font: inherit; caret-color: var(--accent); }
 .recent-songs .section-heading { margin-bottom: 8px; }
 .recent-songs .library-count { margin-bottom: 0; }
 .recent-songs > .button { margin-top: 24px; }
+.chart-controls, .scroll-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 20px 0; }
+.chart-controls label, .scroll-controls label { display: grid; gap: 5px; font-size: 13px; }
+.chart-controls select, .chart-controls input, .scroll-controls input, .diagram-art select { min-height: 42px; padding: 8px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--ground); color: var(--text); }
+.chart-controls input, .scroll-controls input { width: 90px; }
+.chart-warning { color: var(--negative); font-size: 12px; margin: 0 0 8px; }
+.chord-button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.chord-button:focus-visible { outline: 2px solid var(--accent); }
+.diagram-viewer { position: fixed; z-index: 20; right: 24px; bottom: 24px; width: min(300px, calc(100vw - 48px)); max-height: 70vh; overflow: auto; padding: 20px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 12px 40px #0005; }
+.diagram-viewer[hidden] { display: none; }
+.diagram-viewer h3 { margin: 0 36px 12px 0; }
+.diagram-viewer svg { display: block; width: 220px; max-width: 100%; margin: auto; }
+.diagram-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
 @media (max-width: 760px) {
     .song-heading { flex-direction: column; gap: 16px; }
     .song-metadata { grid-template-columns: 1fr; gap: 0; }

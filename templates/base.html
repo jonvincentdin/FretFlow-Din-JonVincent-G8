@@ -22,7 +22,7 @@
                 <p class="workspace-label">{% if user.is_staff %}Site administration{% else %}Your practice workspace{% endif %}</p>
                 <nav aria-label="Main navigation">
                     <a href="{% url 'accounts:dashboard' %}" {% if request.resolver_match.url_name == 'member_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}>Home</a>
-                    {% if not user.is_staff %}<a href="{% url 'songs:list' %}" {% if request.resolver_match.app_name == 'songs' %}aria-current="page"{% endif %}>Song library</a>{% endif %}
+                    {% if not user.is_staff %}<a href="{% url 'songs:list' %}" {% if request.resolver_match.app_name == 'songs' and request.resolver_match.url_name != 'diagrams' %}aria-current="page"{% endif %}>Song library</a><a href="{% url 'songs:diagrams' %}" {% if request.resolver_match.url_name == 'diagrams' %}aria-current="page"{% endif %}>Chord diagrams</a>{% endif %}
                     {% if user.is_staff %}<a href="{% url 'accounts:admin_accounts' %}" {% if request.resolver_match.url_name == 'admin_accounts' or request.resolver_match.url_name == 'admin_account_detail' %}aria-current="page"{% endif %}>View accounts</a>{% endif %}
                     <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Profile &amp; preferences</a>
                 </nav>
@@ -47,5 +47,6 @@
             {% block content %}{% endblock %}
         </main>
     </div>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

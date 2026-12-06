@@ -5,12 +5,28 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .forms import SongForm
-from .models import Song
-from .chart import format_chart
+from .forms import ChordDiagramForm, SongForm
+from .models import ChordDiagram, Song
+from .music import capo_suggestions, shift_note, transpose_chart
+
+SYSTEM_DIAGRAMS = {
+    'C': [-1, 3, 2, 0, 1, 0], 'A': [-1, 0, 2, 2, 2, 0],
+    'G': [3, 2, 0, 0, 0, 3], 'E': [0, 2, 2, 1, 0, 0],
+    'D': [-1, -1, 0, 2, 3, 2], 'Am': [-1, 0, 2, 2, 1, 0],
+    'Em': [0, 2, 2, 0, 0, 0], 'Dm': [-1, -1, 0, 2, 3, 1],
+}
+
+
+def _bounded_integer(raw, minimum, maximum, default):
+    try:
+        number = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return number if minimum <= number <= maximum else default
 
 
 def member_required(view):
@@ -38,10 +54,9 @@ def song_list(request):
 @require_http_methods(['GET', 'POST'])
 def song_create(request):
     form = SongForm(request.POST if request.method == 'POST' else None)
+    form.instance.owner = request.user
     if request.method == 'POST' and form.is_valid():
-        song = form.save(commit=False)
-        song.owner = request.user
-        song.save()
+        song = form.save()
         messages.success(request, 'Your song has been saved.')
         return redirect(song)
     return render(request, 'songs/song_form.html', {'form': form})
@@ -51,8 +66,18 @@ def song_create(request):
 @require_http_methods(['GET'])
 def song_detail(request, pk):
     song = get_object_or_404(Song, owner=request.user, pk=pk)
+    offset = _bounded_integer(request.GET.get('shift'), -11, 11, 0)
+    capo = _bounded_integer(request.GET.get('capo'), 0, 12, 0)
+    custom = list(ChordDiagram.objects.filter(owner=request.user).values('id', 'chord', 'name', 'strings', 'fingers', 'barre_fret', 'barre_from', 'barre_to'))
+    diagrams = {name: [{'name': 'Standard', 'strings': strings}] for name, strings in SYSTEM_DIAGRAMS.items()}
+    for diagram in custom:
+        diagrams.setdefault(diagram.pop('chord'), []).append(diagram)
     return render(request, 'songs/song_detail.html', {
-        'song': song, 'chart_blocks': format_chart(song.content),
+        'song': song, 'chart_blocks': transpose_chart(song.content, offset, capo, request.user.preferred_accidentals),
+        'offset': offset, 'capo': capo, 'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals),
+        'suggestions': capo_suggestions(song.content, offset, request.user.preferred_accidentals),
+        'diagrams': diagrams, 'scroll_bpm': song.tempo_bpm or request.user.default_bpm,
+        'shift_options': [{'value': n, 'label': f'{n:+d}' if n else 'Original', 'selected': n == offset} for n in range(-11, 12)],
     })
 
 
@@ -77,3 +102,33 @@ def song_delete(request, pk):
         messages.success(request, 'Your song has been deleted.')
         return redirect('songs:list')
     return render(request, 'songs/song_confirm_delete.html', {'song': song})
+
+
+@member_required
+@require_http_methods(['GET', 'POST'])
+def diagram_list(request):
+    form = ChordDiagramForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        if ChordDiagram.objects.filter(owner=request.user).count() >= 50:
+            form.add_error(None, 'You can save up to 50 custom diagrams.')
+        else:
+            diagram = form.save(commit=False)
+            diagram.owner = request.user
+            try:
+                with transaction.atomic():
+                    diagram.save()
+            except IntegrityError:
+                form.add_error('name', 'You already have a voicing with this name for that chord.')
+            else:
+                messages.success(request, 'Your chord diagram has been saved.')
+                return redirect('songs:diagrams')
+    return render(request, 'songs/diagram_list.html', {'form': form, 'diagrams': ChordDiagram.objects.filter(owner=request.user).order_by('chord', 'name')})
+
+
+@member_required
+@require_http_methods(['POST'])
+def diagram_delete(request, pk):
+    diagram = get_object_or_404(ChordDiagram, owner=request.user, pk=pk)
+    diagram.delete()
+    messages.success(request, 'Chord diagram deleted.')
+    return redirect('songs:diagrams')
