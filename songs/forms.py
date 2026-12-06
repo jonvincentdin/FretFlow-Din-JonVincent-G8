@@ -11,7 +11,7 @@ class SongForm(forms.ModelForm):
             'rows': 18, 'spellcheck': 'false', 'wrap': 'off',
             'class': 'song-editor',
         }),
-        help_text='Place [C] before a lyric to show a chord above it. ASCII tab lines stay aligned. Up to 50,000 characters.',
+        help_text='Type lyrics normally. Use the visual editor to place chords and add six-string tabs. Up to 50,000 characters.',
     )
 
     class Meta:

@@ -90,12 +90,15 @@ SUPABASE_URL` first so Django reads the current `.env` values.
 ## Song library
 
 Members can add a title, optional artist, original key, tempo, duration, and a
-chord sheet or ASCII tab.
-Place a chord marker such as `[Am]` before the lyric it belongs to. The song
-page displays that chord above the lyric; valid six-line ASCII tab staves keep
-their alignment in one horizontally scrollable block. Unknown chord markers and
-malformed tabs remain visible with a warning. The original source is available
-on the same page.
+chord sheet or ASCII tab. In the visual editor, type or paste lyric lines, drag
+a chord onto a word, or tap a chord and then a word. Existing chord chips can
+be dragged or tapped to move them. Insert a six-string tab block and edit its
+labeled rows without typing tab prefixes. The editor stores these actions in
+the existing song-sheet format, so older songs remain editable and the chart
+reader, transposition, and Stage View keep working. The song page displays
+chords above lyrics; valid six-line ASCII tab staves stay aligned in a
+horizontally scrollable block. Unknown chord markers and malformed tabs remain
+visible with a warning. The original source is available on the song page.
 The editor preserves spacing and accepts up to 50,000 characters. Search
 matches titles and artists; the library pages through 20 songs at a time.
 The dashboard shows the Member's real song total and five most recent edits.
