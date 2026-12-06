@@ -8,6 +8,8 @@ from django.views.defaults import server_error
 
 from .models import Song
 from .chart import format_chart
+from .music import capo_suggestions, shift_chord, transpose_chart
+from .models import ChordDiagram
 
 User = get_user_model()
 
@@ -24,17 +26,36 @@ class ChartFormatterTests(SimpleTestCase):
         }])
 
     def test_tab_strings_scroll_as_one_aligned_block(self):
-        blocks = format_chart('e|--0--3--|\nB|--1--0--|\nG|--0--0--|\nVerse')
+        blocks = format_chart('e|--0--3--|\nB|--1--0--|\nG|--0--0--|\nD|--2--0--|\nA|--3--2--|\nE|--0--3--|\nVerse')
         self.assertEqual(blocks[0], {
-            'kind': 'tab', 'text': 'e|--0--3--|\nB|--1--0--|\nG|--0--0--|',
+            'kind': 'tab', 'text': 'e|--0--3--|\nB|--1--0--|\nG|--0--0--|\nD|--2--0--|\nA|--3--2--|\nE|--0--3--|',
         })
         self.assertEqual(blocks[1], {'kind': 'text', 'text': 'Verse'})
 
     def test_unknown_brackets_and_blank_lines_remain_visible(self):
         blocks = format_chart('[Verse 1]\n\n[H]Unknown [C]known')
-        self.assertEqual(blocks[0], {'kind': 'text', 'text': '[Verse 1]'})
+        self.assertEqual(blocks[0], {'kind': 'text', 'text': '[Verse 1]', 'warning': True})
         self.assertEqual(blocks[1], {'kind': 'blank'})
         self.assertEqual(blocks[2]['parts'][0], {'chord': '', 'lyric': '[H]Unknown '})
+
+    def test_malformed_tab_is_warned_and_kept_as_plain_text(self):
+        block = format_chart('e|--0--|\nB|--1--|')[0]
+        self.assertEqual(block['kind'], 'text')
+        self.assertTrue(block['warning'])
+
+    def test_transposition_shifts_root_and_slash_bass_without_touching_source(self):
+        source = '[C]hello [G/B]world [H]unknown'
+        blocks = transpose_chart(source, 2, 0, 'sharps')
+        self.assertEqual([p['chord'] for p in blocks[0]['parts'] if p['chord']], ['D', 'A/C#'])
+        self.assertIn('[H]unknown', blocks[0]['parts'][-1]['lyric'])
+        self.assertEqual(source, '[C]hello [G/B]world [H]unknown')
+        self.assertEqual(shift_chord('G/B', -2, 'flats'), 'F/A')
+
+    def test_capo_assistant_limits_and_ranks_recommendations(self):
+        results = capo_suggestions('[C] [G] [Am]')
+        self.assertEqual(len(results), 3)
+        self.assertEqual(results[0]['fret'], 0)
+        self.assertGreaterEqual(results[0]['score'], results[1]['score'])
 
 
 @override_settings(DEBUG=False)
@@ -65,7 +86,7 @@ class SongTests(TestCase):
         self.client.force_login(self.member)
 
     def data(self, **changes):
-        return {'title': 'Evening exercise', 'artist': 'Practice room', 'content': '[Am] Take your time.\n', **changes}
+        return {'title': 'Evening exercise', 'artist': 'Practice room', 'original_key': 'A', 'content': '[Am] Take your time.\n', **changes}
 
     def test_anonymous_users_must_sign_in(self):
         self.client.logout()
@@ -107,8 +128,8 @@ class SongTests(TestCase):
     def test_saved_song_renders_formatted_chart_and_original_source(self):
         response = self.client.get(self.song.get_absolute_url())
         self.assertContains(response, 'Formatted song chart')
-        self.assertContains(response, 'chart-chord">C</span>')
-        self.assertContains(response, 'chart-chord">G</span>')
+        self.assertContains(response, 'data-chord="C"')
+        self.assertContains(response, 'data-chord="G"')
         self.assertContains(response, 'View original text')
         self.assertContains(response, '[C] Play a little [G] longer.')
 
@@ -233,3 +254,40 @@ class SongTests(TestCase):
         self.assertEqual(self.client.get(reverse('songs:list')).context['page_obj'][0].pk, newer.pk)
         self.client.post(reverse('songs:edit', args=[self.song.pk]), self.data())
         self.assertEqual(self.client.get(reverse('songs:list')).context['page_obj'][0].pk, self.song.pk)
+
+    def test_duplicate_title_artist_for_same_member_is_rejected(self):
+        response = self.client.post(reverse('songs:create'), self.data(title='MORNING PRACTICE', artist='Original exercise'))
+        self.assertIn('title', response.context['form'].errors)
+        self.assertEqual(Song.objects.filter(owner=self.member).count(), 1)
+
+    def test_chart_controls_validate_bounds_and_use_profile_accidentals(self):
+        self.member.preferred_accidentals = 'flats'
+        self.member.save()
+        response = self.client.get(self.song.get_absolute_url(), {'shift': 1, 'capo': 0})
+        self.assertContains(response, 'data-chord="Db"')
+        self.assertContains(response, 'Sounding key Db')
+        response = self.client.get(self.song.get_absolute_url(), {'shift': 999, 'capo': -5})
+        self.assertEqual(response.context['offset'], 0)
+        self.assertEqual(response.context['capo'], 0)
+
+    def test_custom_diagram_is_owner_scoped_and_validated(self):
+        url = reverse('songs:diagrams')
+        data = {'chord': 'C', 'name': 'My voicing', 'strings': 'x,3,2,0,1,0', 'fingers': '0,3,2,0,1,0'}
+        response = self.client.post(url, data)
+        self.assertRedirects(response, url)
+        diagram = ChordDiagram.objects.get(owner=self.member)
+        self.assertEqual(diagram.strings, [-1, 3, 2, 0, 1, 0])
+        self.assertContains(self.client.get(self.song.get_absolute_url()), 'My voicing')
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(self.private.get_absolute_url()), 'My voicing')
+        self.assertEqual(self.client.post(reverse('songs:diagram_delete', args=[diagram.pk])).status_code, 404)
+
+    def test_auto_scroll_requires_valid_duration(self):
+        response = self.client.post(reverse('songs:edit', args=[self.song.pk]), self.data(duration_seconds=120, tempo_bpm=100))
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get(self.song.get_absolute_url())
+        self.assertContains(page, 'data-duration="120"')
+        self.assertContains(page, 'data-bpm="100"')
+        invalid = self.client.post(reverse('songs:edit', args=[self.song.pk]), self.data(duration_seconds=29, tempo_bpm=241))
+        self.assertIn('duration_seconds', invalid.context['form'].errors)
+        self.assertIn('tempo_bpm', invalid.context['form'].errors)

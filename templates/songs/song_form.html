@@ -6,6 +6,7 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         <div class="song-metadata"><div class="field">{{ form.title.as_field_group }}</div><div class="field">{{ form.artist.as_field_group }}</div></div>
+        <div class="song-metadata"><div class="field">{{ form.original_key.as_field_group }}</div><div class="field">{{ form.tempo_bpm.as_field_group }}</div><div class="field">{{ form.duration_seconds.as_field_group }}</div></div>
         <div class="field">{{ form.content.as_field_group }}</div>
         <div class="form-actions">
             <a href="{% if song %}{{ song.get_absolute_url }}{% else %}{% url 'songs:list' %}{% endif %}">Cancel</a>

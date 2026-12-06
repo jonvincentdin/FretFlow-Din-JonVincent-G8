@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import Song
+from .models import ChordDiagram, Song
+from .chart import CHORD_NAME
 
 
 class SongForm(forms.ModelForm):
@@ -15,11 +16,64 @@ class SongForm(forms.ModelForm):
 
     class Meta:
         model = Song
-        fields = ('title', 'artist', 'content')
-        labels = {'artist': 'Artist (optional)'}
+        fields = ('title', 'artist', 'original_key', 'tempo_bpm', 'duration_seconds', 'content')
+        labels = {'artist': 'Artist (optional)', 'tempo_bpm': 'Tempo (BPM)', 'duration_seconds': 'Duration (seconds)'}
+        widgets = {'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240}), 'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800})}
 
     def clean_content(self):
         content = self.cleaned_data['content']
         if not content.strip():
             raise forms.ValidationError('Add some chords, lyrics or tablature before saving.')
         return content
+
+    def clean(self):
+        cleaned = super().clean()
+        title = cleaned.get('title')
+        artist = cleaned.get('artist')
+        if title and self.instance.owner_id:
+            duplicate = Song.objects.filter(owner_id=self.instance.owner_id, title__iexact=title, artist__iexact=artist or '').exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                self.add_error('title', 'You already have a song with this title and artist.')
+        return cleaned
+
+
+class ChordDiagramForm(forms.ModelForm):
+    strings = forms.CharField(help_text='Six values from low E to high e, separated by commas. Use x for muted, 0 for open, or frets 1–15. Example: x,3,2,0,1,0')
+    fingers = forms.CharField(help_text='Six finger numbers from low E to high e. Use 0 for open or muted strings. Example: 0,3,2,0,1,0')
+
+    class Meta:
+        model = ChordDiagram
+        fields = ('chord', 'name', 'strings', 'fingers', 'barre_fret', 'barre_from', 'barre_to')
+
+    def clean_chord(self):
+        chord = self.cleaned_data['chord'].strip()
+        if not CHORD_NAME.fullmatch(chord):
+            raise forms.ValidationError('Enter a supported chord name, such as Am or G/B.')
+        return chord
+
+    def clean_strings(self):
+        values = [part.strip().lower() for part in self.cleaned_data['strings'].split(',')]
+        if len(values) != 6 or any(v != 'x' and (not v.isdigit() or not 0 <= int(v) <= 15) for v in values):
+            raise forms.ValidationError('Enter exactly six strings: x, 0, or fret 1–15.')
+        return [-1 if v == 'x' else int(v) for v in values]
+
+    def clean_fingers(self):
+        values = [part.strip() for part in self.cleaned_data['fingers'].split(',')]
+        if len(values) != 6 or any(not v.isdigit() or not 0 <= int(v) <= 4 for v in values):
+            raise forms.ValidationError('Enter exactly six finger numbers from 0 to 4.')
+        return [int(v) for v in values]
+
+    def clean(self):
+        cleaned = super().clean()
+        strings, fingers = cleaned.get('strings'), cleaned.get('fingers')
+        if strings and fingers:
+            for index, (fret, finger) in enumerate(zip(strings, fingers), 1):
+                if fret > 0 and finger == 0:
+                    self.add_error('fingers', f'String {index} needs a finger number from 1 to 4.')
+                if fret <= 0 and finger != 0:
+                    self.add_error('fingers', f'String {index} cannot have a finger number.')
+        barre = [cleaned.get(key) for key in ('barre_fret', 'barre_from', 'barre_to')]
+        if any(value is not None for value in barre):
+            if any(value is None for value in barre) or not (1 <= barre[0] <= 15 and 1 <= barre[1] <= 6 and barre[1] + 1 <= barre[2] <= 6):
+                raise forms.ValidationError('A barre needs fret 1–15 and a range spanning at least two strings (1=low E, 6=high e).')
+        return cleaned
