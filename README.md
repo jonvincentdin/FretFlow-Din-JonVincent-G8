@@ -77,9 +77,10 @@ For evaluation, `python manage.py seed_demo` creates `demo_member_g8` and
 `FRETFLOW_DEMO_MEMBER_PASSWORD` and `FRETFLOW_DEMO_ADMIN_PASSWORD` in the
 environment, validates both passwords, and can be run again without duplicating
 sample data. The demo Admin is staff but not a superuser and has no Django
-model-edit permissions. Run this in the Render shell after the new migrations
-are applied. Add only these test accounts and their test passwords to this
-README before submission; no working demo credentials exist on the current
+model-edit permissions. The hosted migrations are applied; run this in the
+Render shell after the new application code is deployed. Add only these test
+accounts and their test passwords to this README before submission; no working
+demo credentials exist on the current
 `main` deployment yet.
 
 In Git Bash, activate `.venv` and run `python manage.py createsuperuser`.
@@ -174,9 +175,14 @@ HTTPS origins. The database URL must use SSL and point to the existing private
 The earlier `main` deployment on December 6, 2026 returned HTTP 200 for the
 public home and login pages, Django admin CSS, and site CSS; an invalid URL
 returned the custom HTTP 404 page. The new release requires another deployment,
-hosted migrations, private-window login/core-feature checks, and test accounts
+private-window login/core-feature checks, and test accounts
 for Member and Admin before submission. Do not treat the older live site as
 verification of the new `develop` features.
+
+The pending `develop` migrations were applied to the hosted PostgreSQL database
+on December 6, 2026 so local sessions using that database no longer fail on
+missing columns. The current `main` application remains compatible and the
+`develop` to `main` release is still on hold.
 
 ## Final SRS
 
