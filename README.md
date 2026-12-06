@@ -72,6 +72,16 @@ Create the site's administrator privately:
 
 No default administrator or shared password is included.
 
+For evaluation, `python manage.py seed_demo` creates `demo_member_g8` and
+`demo_admin_g8` plus three sample songs and one setlist. It requires
+`FRETFLOW_DEMO_MEMBER_PASSWORD` and `FRETFLOW_DEMO_ADMIN_PASSWORD` in the
+environment, validates both passwords, and can be run again without duplicating
+sample data. The demo Admin is staff but not a superuser and has no Django
+model-edit permissions. Run this in the Render shell after the new migrations
+are applied. Add only these test accounts and their test passwords to this
+README before submission; no working demo credentials exist on the current
+`main` deployment yet.
+
 In Git Bash, activate `.venv` and run `python manage.py createsuperuser`.
 If an old database URL was exported in that shell, run `unset DATABASE_URL
 SUPABASE_URL` first so Django reads the current `.env` values.
