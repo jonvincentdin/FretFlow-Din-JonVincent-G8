@@ -1,6 +1,16 @@
 {% extends 'setlists/base.html' %}
 {% block title %}Setlists · FretFlow{% endblock %}
 {% block content %}
-<div class="page-heading song-heading"><div><h1>Your setlists</h1><p class="muted">Keep your songs in the order you want to play them.</p></div><a class="button" href="{% url 'setlists:create' %}">New setlist</a></div>
-{% if setlists %}<ul class="song-list">{% for setlist in setlists %}<li class="song-row"><div class="song-identity"><a href="{{ setlist.get_absolute_url }}">{{ setlist.name }}</a><span class="muted">{{ setlist.entries.count }} song{{ setlist.entries.count|pluralize }}{% if setlist.event_date %} · {{ setlist.event_date|date:'M j, Y' }}{% endif %}</span></div><span class="muted">{{ setlist.description }}</span></li>{% endfor %}</ul>{% else %}<section class="library-empty"><h2>No setlists yet.</h2><p>Make one for a practice session or a gig, then add songs from your library.</p><a href="{% url 'setlists:create' %}">Create a setlist</a></section>{% endif %}
+<div class="page-heading song-heading"><div><h1>Your setlists</h1><p class="muted">Plan the order, set each song's key and tempo, then play through in Stage View.</p></div><a class="button" href="{% url 'setlists:create' %}">New setlist</a></div>
+{% if setlists %}
+<p class="muted library-count">{{ setlists|length }} setlist{{ setlists|length|pluralize }}</p>
+<div class="setlist-grid">{% for setlist in setlists %}
+    <article class="setlist-card">
+        <div class="setlist-card-top"><div><p class="setlist-card-kicker">{% if setlist.event_date %}{{ setlist.event_date|date:'M j, Y' }}{% else %}Practice set{% endif %}</p><h2><a href="{{ setlist.get_absolute_url }}">{{ setlist.name }}</a></h2></div><span class="setlist-count">{{ setlist.entries.count }} song{{ setlist.entries.count|pluralize }}</span></div>
+        {% if setlist.description %}<p class="muted setlist-description">{{ setlist.description }}</p>{% endif %}
+        {% if setlist.entries.count %}<ol class="setlist-preview">{% for entry in setlist.entries.all|slice:':3' %}<li><span>{{ entry.position }}.</span>{{ entry.song.title }}</li>{% endfor %}{% if setlist.entries.count > 3 %}<li class="muted">+ {{ setlist.entries.count|add:'-3' }} more</li>{% endif %}</ol>{% else %}<p class="muted setlist-description">Add songs to build your running order.</p>{% endif %}
+        <a class="setlist-open" href="{{ setlist.get_absolute_url }}">View running order →</a>
+    </article>
+{% endfor %}</div>
+{% else %}<section class="library-empty"><h2>No setlists yet.</h2><p>Make one for a practice session or a gig, then add songs from your library.</p><a href="{% url 'setlists:create' %}">Create a setlist</a></section>{% endif %}
 {% endblock %}

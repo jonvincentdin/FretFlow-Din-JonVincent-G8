@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -17,7 +18,9 @@ def _owned_setlist(request, pk):
 @member_required
 @require_http_methods(['GET'])
 def setlist_list(request):
-    return render(request, 'setlists/list.html', {'setlists': Setlist.objects.filter(owner=request.user).prefetch_related('entries')})
+    entries = SetlistSong.objects.select_related('song').order_by('position')
+    setlists = Setlist.objects.filter(owner=request.user).prefetch_related(Prefetch('entries', queryset=entries))
+    return render(request, 'setlists/list.html', {'setlists': setlists})
 
 
 @member_required

@@ -15,12 +15,15 @@ textarea { font: inherit; caret-color: var(--accent); }
 .button-secondary:hover { background: var(--border); color: var(--text); }
 .library-count { font-size: 14px; margin: 0 0 8px; overflow-wrap: anywhere; }
 .song-list { list-style: none; padding: 0; margin: 0; }
-.song-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--gap); min-height: 82px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.song-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: var(--gap); min-height: 88px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.song-key-badge { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--accent); font-size: 17px; font-weight: 700; }
 .song-identity { min-width: 0; display: grid; gap: 4px; }
 .song-identity a { font-size: 16px; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
 .song-identity a:hover { text-decoration: underline; }
 .song-identity > span { font-size: 13px; overflow-wrap: anywhere; }
-.song-updated { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.song-row-end { display: grid; justify-items: end; gap: 5px; font-size: 13px; }
+.song-row-end a { font-weight: 600; }
+.song-updated { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
 .library-empty { background: var(--surface); border-radius: var(--radius); padding: 32px; margin-top: 24px; }
 .library-empty h2 { font-size: 23px; font-weight: 500; }
 .library-empty p { color: var(--muted); max-width: 52ch; margin-bottom: 0; }
@@ -60,6 +63,15 @@ textarea { font: inherit; caret-color: var(--accent); }
 .recent-songs .library-count { margin-bottom: 0; }
 .recent-songs > .button { margin-top: 24px; }
 .chart-controls, .scroll-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 20px 0; }
+.chart-tools-panel { padding: 22px 24px; margin: 0 0 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.chart-tools-panel h2 { margin-bottom: 4px; font-size: 18px; }
+.chart-tools-panel > p { margin-bottom: 0; font-size: 13px; }
+.chart-tools-panel .chart-controls { margin: 18px 0 10px; }
+.chart-tools-panel .chart-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; font-size: 13px; }
+.chart-suggestions a { display: inline-grid; place-items: center; min-width: 30px; min-height: 30px; padding: 2px 8px; border: 1px solid var(--control); border-radius: 6px; color: var(--text); text-decoration: none; font-weight: 600; }
+.chart-suggestions a:hover { border-color: var(--accent); color: var(--accent); }
+.chart-sounding-key { align-self: center; margin: 16px 0 0 auto; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.scroll-speed-field { display: flex; align-items: center; gap: 8px; }
 .chart-controls label, .scroll-controls label { display: grid; gap: 5px; font-size: 13px; }
 .chart-controls select, .chart-controls input, .scroll-controls input, .diagram-art select { min-height: 42px; padding: 8px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--ground); color: var(--text); }
 .chart-controls input, .scroll-controls input { width: 90px; }
@@ -157,7 +169,8 @@ button.diagram-card:hover, button.diagram-card:focus-visible { border-color: var
     .song-metadata { grid-template-columns: 1fr; gap: 0; }
     .song-search .field { width: 100%; }
     .song-search > a { margin-top: 0; }
-    .song-row { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
+    .song-row { grid-template-columns: 46px minmax(0, 1fr); gap: 8px 12px; padding: 16px 0; }
+    .song-row-end { grid-column: 2; justify-items: start; }
     .song-updated { text-align: left; }
     .song-sheet { padding: 20px; }
     .chart-sheet { padding: 20px; }
@@ -168,5 +181,6 @@ button.diagram-card:hover, button.diagram-card:focus-visible { border-color: var
     .fretboard-toolbar { gap: 14px; }
     .song-writing-layout { grid-template-columns: 1fr; }
     .song-writing-field .song-editor, .draft-chart { min-height: 320px; }
+    .chart-sounding-key { margin-left: 0; }
 }
 @media (max-width: 430px) { .diagram-gallery { grid-template-columns: 1fr 1fr; gap: 8px; } .diagram-card { padding: 12px; } .diagram-card strong { font-size: 16px; } }

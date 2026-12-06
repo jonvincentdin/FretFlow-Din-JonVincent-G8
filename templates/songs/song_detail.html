@@ -6,16 +6,17 @@
         <div><h1>{{ song.title }}</h1>{% if song.artist %}<p class="song-artist muted">{{ song.artist }}</p>{% endif %}</div>
         <a class="button" href="{% url 'songs:edit' song.pk %}">Edit song</a>
     </div>
+    <section class="chart-tools-panel" aria-labelledby="chart-tools-title"><h2 id="chart-tools-title">Choose your key and capo</h2><p class="muted">Transpose the chart for your voice, then choose a capo position for easier chord shapes.</p>
     <form class="chart-controls" method="get" aria-label="Chart controls">
         <label>Transpose <select name="shift" aria-label="Transpose semitones">{% for option in shift_options %}<option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
         <label>Capo fret <input name="capo" type="number" min="0" max="12" value="{{ capo }}"></label>
         <button class="button button-secondary" type="submit">Apply</button>
-        <span class="muted">Sounding key {{ sounding_key }} · chord shapes reflect capo {{ capo }}</span>
+        <span class="chart-sounding-key">Sounding key {{ sounding_key }}</span>
     </form>
-    <p class="muted">Capo suggestions: {% for suggestion in suggestions %}<a href="?shift={{ offset }}&amp;capo={{ suggestion.fret }}">fret {{ suggestion.fret }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}. Ranked by open chord shapes.</p>
-    <div class="sheet-heading"><h2>Chart</h2><span class="muted">Chords over lyrics, tabs aligned</span></div>
+    <div class="chart-suggestions"><span class="muted">Suggested capo frets</span>{% for suggestion in suggestions %}<a href="?shift={{ offset }}&amp;capo={{ suggestion.fret }}">{{ suggestion.fret }}</a>{% endfor %}<span class="muted">for open chord shapes</span></div></section>
+    <div class="sheet-heading"><h2>Chart</h2><span class="muted">Select a chord to see its fretboard shape.</span></div>
     <div class="scroll-controls" data-duration="{{ song.duration_seconds|default:'' }}" data-bpm="{{ scroll_bpm }}" data-song-bpm="{{ song.tempo_bpm|default:'' }}">
-        <label>Scroll speed <input class="scroll-bpm" type="number" min="40" max="240" value="{{ scroll_bpm }}"> BPM</label>
+        <label>Scroll tempo <span class="scroll-speed-field"><input class="scroll-bpm" type="number" min="40" max="240" value="{{ scroll_bpm }}"> BPM</span></label>
         <button class="button button-secondary scroll-toggle" type="button" {% if not song.duration_seconds %}disabled title="Add a song duration to enable auto-scroll"{% endif %}>Start auto-scroll</button>
         {% if not song.duration_seconds %}<span class="muted">Add a duration (30–1800 seconds) to enable auto-scroll.</span>{% endif %}
     </div>
