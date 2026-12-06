@@ -20,6 +20,27 @@ SYSTEM_DIAGRAMS = {
     'Em': [0, 2, 2, 0, 0, 0], 'Dm': [-1, -1, 0, 2, 3, 1],
 }
 
+SYSTEM_FINGERS = {
+    'C': [0, 3, 2, 0, 1, 0], 'A': [0, 0, 1, 2, 3, 0],
+    'G': [2, 1, 0, 0, 0, 3], 'E': [0, 2, 3, 1, 0, 0],
+    'D': [0, 0, 0, 1, 3, 2], 'Am': [0, 0, 2, 3, 1, 0],
+    'Em': [0, 2, 3, 0, 0, 0], 'Dm': [0, 0, 0, 2, 3, 1],
+}
+
+
+def chord_diagrams_for(owner):
+    custom = list(ChordDiagram.objects.filter(owner=owner).values(
+        'id', 'chord', 'name', 'strings', 'fingers',
+        'barre_fret', 'barre_from', 'barre_to',
+    ))
+    diagrams = {
+        name: [{'name': 'Standard', 'strings': strings, 'fingers': SYSTEM_FINGERS[name]}]
+        for name, strings in SYSTEM_DIAGRAMS.items()
+    }
+    for diagram in custom:
+        diagrams.setdefault(diagram.pop('chord'), []).append(diagram)
+    return diagrams
+
 
 def _bounded_integer(raw, minimum, maximum, default):
     try:
@@ -68,10 +89,7 @@ def song_detail(request, pk):
     song = get_object_or_404(Song, owner=request.user, pk=pk)
     offset = _bounded_integer(request.GET.get('shift'), -11, 11, 0)
     capo = _bounded_integer(request.GET.get('capo'), 0, 12, 0)
-    custom = list(ChordDiagram.objects.filter(owner=request.user).values('id', 'chord', 'name', 'strings', 'fingers', 'barre_fret', 'barre_from', 'barre_to'))
-    diagrams = {name: [{'name': 'Standard', 'strings': strings}] for name, strings in SYSTEM_DIAGRAMS.items()}
-    for diagram in custom:
-        diagrams.setdefault(diagram.pop('chord'), []).append(diagram)
+    diagrams = chord_diagrams_for(request.user)
     return render(request, 'songs/song_detail.html', {
         'song': song, 'chart_blocks': transpose_chart(song.content, offset, capo, request.user.preferred_accidentals),
         'offset': offset, 'capo': capo, 'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals),
@@ -122,7 +140,22 @@ def diagram_list(request):
             else:
                 messages.success(request, 'Your chord diagram has been saved.')
                 return redirect('songs:diagrams')
-    return render(request, 'songs/diagram_list.html', {'form': form, 'diagrams': ChordDiagram.objects.filter(owner=request.user).order_by('chord', 'name')})
+    diagrams = list(ChordDiagram.objects.filter(owner=request.user).order_by('chord', 'name'))
+    presets = [
+        {'chord': chord, 'name': 'Open shape', 'strings': strings,
+         'fingers': SYSTEM_FINGERS[chord]}
+        for chord, strings in SYSTEM_DIAGRAMS.items()
+    ]
+    saved = [
+        {'chord': item.chord, 'name': item.name, 'strings': item.strings,
+         'fingers': item.fingers, 'barre_fret': item.barre_fret,
+         'barre_from': item.barre_from, 'barre_to': item.barre_to}
+        for item in diagrams
+    ]
+    return render(request, 'songs/diagram_list.html', {
+        'form': form, 'diagrams': diagrams, 'presets': presets,
+        'diagram_data': {'presets': presets, 'saved': saved},
+    })
 
 
 @member_required

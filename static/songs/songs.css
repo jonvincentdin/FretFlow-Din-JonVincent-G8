@@ -71,6 +71,87 @@ textarea { font: inherit; caret-color: var(--accent); }
 .diagram-viewer h3 { margin: 0 36px 12px 0; }
 .diagram-viewer svg { display: block; width: 220px; max-width: 100%; margin: auto; }
 .diagram-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
+.diagram-section { margin-top: 40px; }
+.diagram-section .section-heading { align-items: start; margin-bottom: 18px; }
+.diagram-section .section-heading h2 { font-size: 20px; margin-bottom: 4px; }
+.diagram-section .section-heading p { margin-bottom: 0; font-size: 14px; }
+.diagram-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
+.diagram-card { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-align: left; }
+button.diagram-card { cursor: pointer; }
+button.diagram-card:hover, button.diagram-card:focus-visible { border-color: var(--accent); }
+.diagram-card strong { font-size: 19px; }
+.diagram-card strong .muted { font-size: 14px; font-weight: 400; }
+.diagram-card-art { display: grid; place-items: center; min-height: 160px; }
+.diagram-card-art svg { width: min(100%, 145px); height: auto; overflow: visible; }
+.diagram-card-action { color: var(--accent); font-size: 13px; font-weight: 600; }
+.diagram-card-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.diagram-card-footer .text-button { font-size: 13px; }
+.mini-string { stroke: #b9b9c2; stroke-width: 1.5; }
+.mini-fret { stroke: #73737f; stroke-width: 1.5; }
+.mini-nut { stroke: var(--text); stroke-width: 5; }
+.mini-label { fill: var(--text); font-size: 13px; }
+.mini-dot { fill: var(--accent); }
+.mini-finger { fill: var(--ground); font-size: 10px; font-weight: 700; }
+.mini-barre { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.diagram-form { padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.diagram-form .field input { background: var(--ground); }
+.fretboard-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; margin-top: 10px; }
+.fretboard-main { min-width: 0; }
+.fretboard-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 20px; margin-bottom: 18px; }
+.finger-picker { border: 0; padding: 0; margin: 0; }
+.finger-picker legend, .fret-position { display: block; color: var(--text); font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.finger-options { display: flex; gap: 5px; }
+.finger-options label { cursor: pointer; }
+.finger-options input { position: absolute; opacity: 0; }
+.finger-options span { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid var(--control); border-radius: 50%; color: var(--text); }
+.finger-options input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--ground); font-weight: 700; }
+.finger-options input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+.fret-position select, .barre-controls select { display: block; width: 100%; min-height: 43px; padding: 8px 12px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--ground); color: var(--text); }
+.fret-position { min-width: 140px; }
+.fretboard-toolbar .button { min-height: 43px; }
+.fretboard-scroller { overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+.fretboard-editor { width: 100%; min-width: 300px; max-width: 640px; }
+.fretboard-strings { display: grid; grid-template-columns: repeat(6, 1fr); margin-left: 33px; }
+.string-marker { display: grid; justify-items: center; gap: 4px; min-height: 62px; padding: 2px; border: 0; background: transparent; color: var(--text); cursor: pointer; }
+.string-marker:hover .string-symbol { color: var(--accent); }
+.string-name { color: var(--muted); font-size: 13px; }
+.string-symbol { font-size: 25px; line-height: 1; }
+.fretboard-body { display: grid; grid-template-columns: 33px minmax(0, 1fr); }
+.fretboard-fret-labels { display: grid; grid-template-rows: repeat(5, 60px); color: var(--muted); font-size: 12px; }
+.fretboard-fret-labels span { display: grid; place-items: center; }
+.fretboard-grid { display: grid; position: relative; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 60px); border-top: 6px solid var(--text); background: var(--raised); }
+.fret-cell { position: relative; display: grid; place-items: center; min-width: 0; border: 0; border-bottom: 2px solid #767680; background: transparent; cursor: pointer; }
+.fret-cell::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: 50%; width: 2px; background: #b9b9c2; transform: translateX(-50%); }
+.fret-cell:hover { background: #f7931e20; }
+.fret-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--ground); font-weight: 700; }
+.fretboard-barre { position: absolute; z-index: 2; pointer-events: none; top: calc((var(--barre-row) - .5) * 20% - 5px); left: calc((var(--barre-start) - .5) * 16.666%); width: calc((var(--barre-end) - var(--barre-start)) * 16.666%); height: 10px; border-radius: 999px; background: var(--accent); box-shadow: 0 1px 4px #0009; }
+.fretboard-help { margin: 12px 0 0 33px; font-size: 12px; }
+.barre-panel { border: 1px solid var(--border); border-radius: var(--radius-control); padding: 18px; }
+.barre-panel h3 { margin-bottom: 6px; font-size: 16px; }
+.barre-panel p { margin-bottom: 12px; font-size: 13px; }
+.barre-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.barre-toggle input { accent-color: var(--accent); width: 18px; height: 18px; }
+.barre-controls { display: grid; gap: 12px; margin-top: 16px; }
+.barre-controls[hidden] { display: none; }
+.barre-controls label { font-size: 13px; }
+.field-error { color: var(--negative); }
+.diagram-form .form-actions { margin-top: 22px; }
+.song-writing-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 10px; }
+.song-writing-field { margin-bottom: 0; }
+.song-writing-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+.song-writing-heading h2 { font-size: 17px; margin: 0; }
+.song-writing-heading span { font-size: 12px; }
+.song-writing-field > label { display: none; }
+.song-writing-field .song-editor { min-height: 460px; }
+.editor-inserts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.editor-inserts .button { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+.song-draft-preview { min-width: 0; }
+.draft-chart { min-height: 460px; max-height: 700px; overflow: auto; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+.draft-chart .chart-line, .draft-chart .chart-tab { font-size: 13px; }
+.draft-chart .chart-line { margin-bottom: 4px; }
+.draft-chart .chart-chord { color: var(--accent); }
+.draft-example-label { font-size: 12px; }
+@media (max-width: 960px) { .fretboard-workspace { grid-template-columns: 1fr; } .barre-panel { max-width: 640px; } }
 @media (max-width: 760px) {
     .song-heading { flex-direction: column; gap: 16px; }
     .song-metadata { grid-template-columns: 1fr; gap: 0; }
@@ -82,4 +163,10 @@ textarea { font: inherit; caret-color: var(--accent); }
     .chart-sheet { padding: 20px; }
     .sheet-heading { flex-wrap: wrap; }
     .library-empty { padding: 24px; }
+    .diagram-form { padding: 18px; }
+    .diagram-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fretboard-toolbar { gap: 14px; }
+    .song-writing-layout { grid-template-columns: 1fr; }
+    .song-writing-field .song-editor, .draft-chart { min-height: 320px; }
 }
+@media (max-width: 430px) { .diagram-gallery { grid-template-columns: 1fr 1fr; gap: 8px; } .diagram-card { padding: 12px; } .diagram-card strong { font-size: 16px; } }
