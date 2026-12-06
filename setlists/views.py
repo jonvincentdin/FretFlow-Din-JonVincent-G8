@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from songs.music import NOTE_INDEX, shift_note, transpose_chart
-from songs.views import member_required
+from songs.views import chord_diagrams_for, member_required
 from .forms import AddSongForm, SetlistForm, SetlistSongForm
 from .models import Setlist, SetlistSong, StageSession
 
@@ -194,6 +194,7 @@ def stage(request, pk):
         'setlist': setlist, 'entry': entry, 'position': position, 'total': len(entries),
         'chart_blocks': transpose_chart(song.content, offset, entry.capo_override or 0, request.user.preferred_accidentals),
         'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals), 'scroll_bpm': bpm,
+        'diagrams': chord_diagrams_for(request.user),
     })
 
 

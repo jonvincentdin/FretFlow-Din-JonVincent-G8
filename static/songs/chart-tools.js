@@ -19,7 +19,7 @@
       status.textContent = diagram.name;
       const strings = diagram.strings;
       const fretted = strings.filter(n => n > 0);
-      const base = fretted.length ? Math.max(1, Math.min(...fretted)) : 1;
+      const base = fretted.length && !strings.includes(0) ? Math.max(1, Math.min(...fretted)) : 1;
       const svg = element('svg', {viewBox: '0 0 220 260', role: 'img', 'aria-label': `${diagram.name} chord fingering`});
       for (let i = 0; i < 6; i++) svg.append(element('line', {x1: 30 + i * 32, y1: 44, x2: 30 + i * 32, y2: 224, stroke: 'currentColor', 'stroke-width': 2}));
       for (let i = 0; i < 6; i++) svg.append(element('line', {x1: 30, y1: 44 + i * 36, x2: 190, y2: 44 + i * 36, stroke: 'currentColor', 'stroke-width': i === 0 && base === 1 ? 5 : 2}));

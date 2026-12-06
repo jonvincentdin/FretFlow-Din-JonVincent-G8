@@ -27,4 +27,12 @@ main { max-width: 1300px; margin: auto; padding: 24px clamp(20px, 5vw, 72px) 45v
 .stage-tab { margin: 0; max-width: 100%; overflow-x: auto; white-space: pre; }
 .stage-blank { height: 1.4em; }
 .stage-warning { color: #ffb3a7; font-size: 14px; margin: 0 0 8px; }
+.chord-button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.diagram-viewer { position: fixed; z-index: 20; right: 24px; bottom: 24px; width: min(300px, calc(100vw - 48px)); max-height: 70vh; overflow: auto; padding: 20px; border: 1px solid #898d95; border-radius: 12px; background: #24262c; box-shadow: 0 12px 40px #0008; }
+.diagram-viewer[hidden] { display: none; }
+.diagram-viewer h2 { margin: 0 36px 12px 0; font-size: 20px; }
+.diagram-viewer svg { display: block; width: 220px; max-width: 100%; margin: auto; }
+.diagram-art select { width: 100%; min-height: 42px; padding: 8px; border: 1px solid #898d95; border-radius: 7px; background: #101114; color: #fff; }
+.diagram-close { position: absolute; top: 8px; right: 12px; border: 0; background: transparent; color: #fff; font-size: 28px; }
+.diagram-status { margin-bottom: 0; font-size: 14px; }
 @media (max-width: 650px) { .stage-header { flex-direction: column; } .stage-nav button { padding: 10px 12px; } }

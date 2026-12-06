@@ -1,13 +1,62 @@
 {% extends 'songs/base.html' %}
+{% load static %}
 {% block title %}Chord diagrams · FretFlow{% endblock %}
 {% block content %}
-<div class="page-heading"><h1>Your chord diagrams</h1><p class="muted">Save up to 50 personal voicings for the chart viewer. The built-in open shapes remain available to everyone.</p></div>
-<form method="post" class="song-form">
-    {% csrf_token %}{{ form.non_field_errors }}
-    <div class="song-metadata"><div class="field">{{ form.chord.as_field_group }}</div><div class="field">{{ form.name.as_field_group }}</div></div>
-    <div class="field">{{ form.strings.as_field_group }}</div><div class="field">{{ form.fingers.as_field_group }}</div>
-    <div class="song-metadata"><div class="field">{{ form.barre_fret.as_field_group }}</div><div class="field">{{ form.barre_from.as_field_group }}</div><div class="field">{{ form.barre_to.as_field_group }}</div></div>
-    <div class="form-actions"><button class="button" type="submit">Save voicing</button></div>
-</form>
-<section class="recent-songs"><h2>Saved voicings</h2>{% if diagrams %}<ul class="song-list">{% for diagram in diagrams %}<li class="song-row"><span>{{ diagram.chord }} · {{ diagram.name }}</span><form method="post" action="{% url 'songs:diagram_delete' diagram.pk %}">{% csrf_token %}<button class="text-button danger-link" type="submit">Delete</button></form></li>{% endfor %}</ul>{% else %}<p class="muted">No custom voicings yet.</p>{% endif %}</section>
+<div class="page-heading">
+    <h1>Chord diagrams</h1>
+    <p class="muted">Choose an open chord or make your own shape. Your saved voicings appear when you select a chord in a song chart.</p>
+</div>
+
+<section class="diagram-section" aria-labelledby="open-shapes-title">
+    <div class="section-heading"><div><h2 id="open-shapes-title">Start with a shape</h2><p class="muted">Select one to load it on the fretboard.</p></div></div>
+    <div class="diagram-gallery">
+        {% for preset in presets %}
+        <button type="button" class="diagram-card diagram-preset" data-preset-index="{{ forloop.counter0 }}" aria-label="Use {{ preset.chord }} open chord shape">
+            <strong>{{ preset.chord }}</strong><span class="diagram-card-art" aria-hidden="true"></span><span class="diagram-card-action">Use shape →</span>
+        </button>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="diagram-section" id="voicing-editor" aria-labelledby="editor-title">
+    <div class="section-heading"><div><h2 id="editor-title">Make a voicing</h2><p class="muted">Tap a string and fret to place a finger. Tap the marker above a string to switch between open and muted.</p></div></div>
+    <form method="post" class="song-form diagram-form" id="diagram-form">
+        {% csrf_token %}{{ form.non_field_errors }}
+        <div class="song-metadata"><div class="field">{{ form.chord.as_field_group }}</div><div class="field">{{ form.name.as_field_group }}</div></div>
+        {{ form.strings.as_hidden }}{{ form.fingers.as_hidden }}{{ form.barre_fret.as_hidden }}{{ form.barre_from.as_hidden }}{{ form.barre_to.as_hidden }}
+        {% if form.strings.errors or form.fingers.errors or form.barre_fret.errors or form.barre_from.errors or form.barre_to.errors %}<div class="form-errors" role="alert">{{ form.strings.errors }}{{ form.fingers.errors }}{{ form.barre_fret.errors }}{{ form.barre_from.errors }}{{ form.barre_to.errors }}</div>{% endif %}
+        <div class="fretboard-workspace">
+            <div class="fretboard-main">
+                <div class="fretboard-toolbar">
+                    <fieldset class="finger-picker"><legend>Finger to place</legend><div class="finger-options">
+                        <label><input type="radio" name="active-finger" value="1" checked><span>1</span></label>
+                        <label><input type="radio" name="active-finger" value="2"><span>2</span></label>
+                        <label><input type="radio" name="active-finger" value="3"><span>3</span></label>
+                        <label><input type="radio" name="active-finger" value="4"><span>4</span></label>
+                    </div></fieldset>
+                    <label class="fret-position">First visible fret <select id="first-fret" aria-label="First visible fret">{% for fret in '123456789' %}<option value="{{ fret }}">{{ fret }}</option>{% endfor %}<option value="10">10</option><option value="11">11</option></select></label>
+                    <button type="button" class="button button-secondary" id="clear-voicing">Clear</button>
+                </div>
+                <div class="fretboard-scroller"><div class="fretboard-editor" aria-label="Interactive six string guitar fretboard"><div class="fretboard-strings" id="fretboard-strings"></div><div class="fretboard-body"><div class="fretboard-fret-labels" id="fretboard-fret-labels"></div><div class="fretboard-grid" id="fretboard-grid"></div></div></div></div>
+                <p class="fretboard-help muted">Low E is on the left; high e is on the right. Finger numbers appear on the dots.</p>
+            </div>
+            <div class="barre-panel">
+                <h3>Barre</h3><p class="muted">Optional. Hold one finger across two or more strings.</p>
+                <label class="barre-toggle"><input type="checkbox" id="barre-enabled"> Add a barre</label>
+                <div class="barre-controls" id="barre-controls" hidden>
+                    <label>Fret <select id="barre-row"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                    <label>From string <select id="barre-start"><option value="1">Low E</option><option value="2">A</option><option value="3">D</option><option value="4">G</option><option value="5">B</option><option value="6">High e</option></select></label>
+                    <label>To string <select id="barre-end"><option value="2">A</option><option value="3">D</option><option value="4">G</option><option value="5">B</option><option value="6" selected>High e</option></select></label>
+                </div><p id="barre-message" class="field-error" role="status"></p>
+            </div>
+        </div>
+        <div class="form-actions"><span class="muted">You can save up to 50 personal voicings.</span><button class="button" type="submit">Save voicing</button></div>
+    </form>
+</section>
+
+<section class="diagram-section" aria-labelledby="saved-title"><div class="section-heading"><div><h2 id="saved-title">Your saved voicings</h2><p class="muted">Only you can see these shapes.</p></div></div>
+    {% if diagrams %}<div class="diagram-gallery saved-diagrams">{% for diagram in diagrams %}<article class="diagram-card saved-diagram"><strong>{{ diagram.chord }} <span class="muted">· {{ diagram.name }}</span></strong><div class="diagram-card-art" data-saved-index="{{ forloop.counter0 }}" aria-label="{{ diagram.chord }} {{ diagram.name }} chord diagram"></div><div class="diagram-card-footer"><button type="button" class="text-button load-saved" data-saved-index="{{ forloop.counter0 }}">Use this shape</button><form method="post" action="{% url 'songs:diagram_delete' diagram.pk %}">{% csrf_token %}<button class="text-button danger-link" type="submit" aria-label="Delete {{ diagram.chord }} {{ diagram.name }}">Delete</button></form></div></article>{% endfor %}</div>{% else %}<div class="library-empty"><h3>No personal voicings yet</h3><p>Try a shape above, adjust it on the fretboard, and save it with a name.</p></div>{% endif %}
+</section>
+{{ diagram_data|json_script:'diagram-editor-data' }}
 {% endblock %}
+{% block extra_js %}<script defer src="{% static 'songs/fretboard-editor.js' %}"></script>{% endblock %}

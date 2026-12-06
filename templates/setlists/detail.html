@@ -2,9 +2,31 @@
 {% block title %}{{ setlist.name }} · FretFlow{% endblock %}
 {% block content %}
 <a class="back-link" href="{% url 'setlists:list' %}">Back to setlists</a>
-<div class="page-heading song-heading"><div><h1>{{ setlist.name }}</h1>{% if setlist.description %}<p class="muted">{{ setlist.description }}</p>{% endif %}{% if setlist.event_date %}<p class="muted">{{ setlist.event_date|date:'M j, Y' }}</p>{% endif %}</div><a href="{% url 'setlists:edit' setlist.pk %}">Edit details</a></div>
-{% if entries %}<form method="post" action="{% url 'setlists:stage_start' setlist.pk %}">{% csrf_token %}<button class="button" type="submit">Start Stage View</button></form>{% endif %}
-<section class="recent-songs"><h2>Running order</h2>{% if entries %}<ol class="setlist-entries">{% for entry in entries %}<li class="setlist-entry"><div><strong>{{ entry.position }}. <a href="{{ entry.song.get_absolute_url }}">{{ entry.song.title }}</a></strong><p class="muted">{{ entry.song.artist|default:'No artist' }}{% if entry.key_override %} · Key {{ entry.key_override }}{% endif %}{% if entry.capo_override is not None %} · Capo {{ entry.capo_override }}{% endif %}{% if entry.bpm_override %} · {{ entry.bpm_override }} BPM{% endif %}</p></div><div class="entry-actions"><form method="post" action="{% url 'setlists:entry_move' setlist.pk entry.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><button type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Move {{ entry.song.title }} up">↑</button></form><form method="post" action="{% url 'setlists:entry_move' setlist.pk entry.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><button type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Move {{ entry.song.title }} down">↓</button></form><a href="{% url 'setlists:entry_edit' setlist.pk entry.pk %}">Settings</a><form method="post" action="{% url 'setlists:entry_remove' setlist.pk entry.pk %}">{% csrf_token %}<button class="text-button danger-link" type="submit">Remove</button></form></div></li>{% endfor %}</ol>{% else %}<p class="muted">No songs in this setlist yet.</p>{% endif %}</section>
-<section class="recent-songs"><h2>Add a song</h2><form method="post" action="{% url 'setlists:add' setlist.pk %}" class="song-search">{% csrf_token %}{{ add_form.non_field_errors }}<div class="field">{{ add_form.song.as_field_group }}</div><button class="button button-secondary" type="submit">Add song</button></form><a href="{% url 'songs:create' %}">Create a new song</a></section>
+<div class="page-heading song-heading"><div><h1>{{ setlist.name }}</h1>{% if setlist.description %}<p class="muted">{{ setlist.description }}</p>{% endif %}{% if setlist.event_date %}<p class="muted">{{ setlist.event_date|date:'M j, Y' }}</p>{% endif %}</div><a href="{% url 'setlists:edit' setlist.pk %}">Edit setlist details</a></div>
+
+<section class="setlist-intro" aria-labelledby="running-order-title">
+    <div><p class="setlist-kicker">Performance plan</p><h2 id="running-order-title">Running order</h2><p class="muted">{{ entries|length }} song{{ entries|length|pluralize }}. Arrange them here, then open Stage View for large, hands-free charts.</p></div>
+    {% if entries %}<form method="post" action="{% url 'setlists:stage_start' setlist.pk %}">{% csrf_token %}<button class="button" type="submit">Start Stage View</button></form>{% endif %}
+</section>
+
+{% if entries %}<ol class="setlist-entries">{% for entry in entries %}
+    <li class="setlist-entry">
+        <span class="setlist-position" aria-label="Song {{ entry.position }}">{{ entry.position }}</span>
+        <div class="setlist-entry-main"><h3><a href="{{ entry.song.get_absolute_url }}">{{ entry.song.title }}</a></h3><p class="muted">{{ entry.song.artist|default:'No artist' }}</p>
+            <div class="setlist-settings" aria-label="Performance settings">
+                <span>Key {{ entry.key_override|default:entry.song.original_key }}</span>
+                <span>Capo {{ entry.capo_override|default_if_none:'0' }}</span>
+                <span>{{ entry.bpm_override|default:entry.song.tempo_bpm|default:'Default' }} BPM</span>
+            </div>
+        </div>
+        <div class="entry-actions" aria-label="Actions for {{ entry.song.title }}">
+            <div class="entry-move"><form method="post" action="{% url 'setlists:entry_move' setlist.pk entry.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><button type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Move {{ entry.song.title }} up">↑</button></form><form method="post" action="{% url 'setlists:entry_move' setlist.pk entry.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><button type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Move {{ entry.song.title }} down">↓</button></form></div>
+            <a class="entry-settings-link" href="{% url 'setlists:entry_edit' setlist.pk entry.pk %}">Key, capo &amp; tempo</a>
+            <form method="post" action="{% url 'setlists:entry_remove' setlist.pk entry.pk %}">{% csrf_token %}<button class="text-button danger-link" type="submit">Remove</button></form>
+        </div>
+    </li>
+{% endfor %}</ol>{% else %}<div class="library-empty"><h2>No songs in this setlist yet</h2><p>Add a song below to build your running order.</p></div>{% endif %}
+
+<section class="recent-songs setlist-add" aria-labelledby="add-song-title"><h2 id="add-song-title">Add a song</h2><form method="post" action="{% url 'setlists:add' setlist.pk %}" class="song-search">{% csrf_token %}{{ add_form.non_field_errors }}<div class="field">{{ add_form.song.as_field_group }}</div><button class="button button-secondary" type="submit">Add to running order</button></form><a href="{% url 'songs:create' %}">Create a new song</a></section>
 <p class="song-footer"><a class="danger-link" href="{% url 'setlists:delete' setlist.pk %}">Delete setlist</a></p>
 {% endblock %}
