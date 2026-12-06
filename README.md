@@ -2,6 +2,8 @@
 
 A Django workspace for guitar practice and live performance.
 
+Deployment Link: https://fretflow-din-jonvincent-g8.onrender.com/
+
 Accounts and a private song library are available. Saved bracketed chords and
 ASCII tabs render as readable charts. Transposition, diagrams and setlists are
 planned for later steps.
@@ -37,6 +39,7 @@ is **Fretora**; its managed database keeps the name `postgres`.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\setup_supabase.py
+.\.venv\Scripts\python.exe manage.py collectstatic --noinput
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
@@ -45,6 +48,9 @@ create the private `fretflow` schema, then runs Django migrations. Django owns
 application-table migrations; do not add the private schema to the Data API's
 exposed schemas. The app runtime uses PostgreSQL; the isolated test runner uses
 an in-memory SQLite database and never connects to hosted application data.
+WhiteNoise serves the collected CSS, JavaScript, fonts and images when
+`DJANGO_DEBUG=False`, including Django's `/admin/` pages. Run `collectstatic`
+again after changing static files.
 
 ## Accounts
 
