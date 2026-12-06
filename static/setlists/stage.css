@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: #101114; color: #f7f7f5; font: 18px/1.5 system-ui, sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #ffc35d; outline-offset: 3px; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 16px; top: 12px; z-index: 2; color: #fff; }
+.stage-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 24px clamp(20px, 5vw, 72px); border-bottom: 1px solid #43464d; }
+.eyebrow { color: #ffc35d; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; }
+h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1.1; margin: 0; }
+.stage-meta { color: #d4d6da; font-size: 16px; margin: 8px 0 0; }
+.stage-exit, .stage-nav button, .scroll-toggle { border: 1px solid #f0ae4e; border-radius: 8px; background: #f0ae4e; color: #161616; padding: 12px 18px; font-weight: 700; }
+.stage-exit { background: transparent; color: #ffc35d; }
+.stage-nav { display: flex; justify-content: space-between; gap: 16px; padding: 16px clamp(20px, 5vw, 72px); border-bottom: 1px solid #43464d; }
+.stage-nav button:disabled, .scroll-toggle:disabled { opacity: .5; cursor: default; }
+main { max-width: 1300px; margin: auto; padding: 24px clamp(20px, 5vw, 72px) 45vh; }
+.scroll-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 28px; color: #d4d6da; font-size: 15px; }
+.scroll-controls label { display: grid; gap: 5px; }
+.scroll-controls input { width: 90px; border: 1px solid #898d95; border-radius: 6px; padding: 8px; background: #24262c; color: #fff; }
+.stage-chart { padding: clamp(16px, 3vw, 40px); border: 1px solid #454951; border-radius: 12px; background: #1b1d22; }
+.stage-line, .stage-tab { font: clamp(18px, 2.2vw, 27px)/1.75 ui-monospace, Consolas, monospace; }
+.stage-chords { display: flex; flex-wrap: wrap; }
+.stage-part { display: inline-flex; flex-direction: column; max-width: 100%; }
+.stage-chord { color: #ffc35d; font-weight: 800; min-height: 1.75em; }
+.stage-lyric, .stage-text { white-space: break-spaces; overflow-wrap: anywhere; }
+.stage-tab { margin: 0; max-width: 100%; overflow-x: auto; white-space: pre; }
+.stage-blank { height: 1.4em; }
+.stage-warning { color: #ffb3a7; font-size: 14px; margin: 0 0 8px; }
+@media (max-width: 650px) { .stage-header { flex-direction: column; } .stage-nav button { padding: 10px 12px; } }

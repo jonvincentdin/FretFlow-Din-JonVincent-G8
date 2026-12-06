@@ -1,13 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
+from django.utils import timezone
+
+from setlists.models import StageSession
 
 from .forms import LoginForm, ProfileForm, RegistrationForm
 from .models import User
@@ -17,6 +20,13 @@ class SignInView(LoginView):
     template_name = 'accounts/login.html'
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+
+class SignOutView(LogoutView):
+    def post(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.session.session_key:
+            StageSession.objects.filter(owner=request.user, status=StageSession.Status.ACTIVE, login_session_key=request.session.session_key).update(status=StageSession.Status.ENDED, ended_at=timezone.now())
+        return super().post(request, *args, **kwargs)
 
 
 @require_http_methods(['GET', 'POST'])
@@ -50,6 +60,9 @@ def member_dashboard(request):
     songs = request.user.songs.defer('content')
     return render(request, 'accounts/member_dashboard.html', {
         'song_count': songs.count(), 'recent_songs': songs[:5],
+        'setlist_count': request.user.setlists.count(),
+        'recent_setlists': request.user.setlists.all()[:3],
+        'active_stage': request.user.stage_sessions.filter(status=StageSession.Status.ACTIVE, login_session_key=request.session.session_key).select_related('setlist').first(),
     })
 
 

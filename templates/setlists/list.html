@@ -1,0 +1,6 @@
+{% extends 'setlists/base.html' %}
+{% block title %}Setlists · FretFlow{% endblock %}
+{% block content %}
+<div class="page-heading song-heading"><div><h1>Your setlists</h1><p class="muted">Keep your songs in the order you want to play them.</p></div><a class="button" href="{% url 'setlists:create' %}">New setlist</a></div>
+{% if setlists %}<ul class="song-list">{% for setlist in setlists %}<li class="song-row"><div class="song-identity"><a href="{{ setlist.get_absolute_url }}">{{ setlist.name }}</a><span class="muted">{{ setlist.entries.count }} song{{ setlist.entries.count|pluralize }}{% if setlist.event_date %} · {{ setlist.event_date|date:'M j, Y' }}{% endif %}</span></div><span class="muted">{{ setlist.description }}</span></li>{% endfor %}</ul>{% else %}<section class="library-empty"><h2>No setlists yet.</h2><p>Make one for a practice session or a gig, then add songs from your library.</p><a href="{% url 'setlists:create' %}">Create a setlist</a></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'setlists/base.html' %}
+{% block title %}Delete setlist · FretFlow{% endblock %}
+{% block content %}<div class="page-heading"><h1>Delete “{{ setlist.name }}”?</h1><p class="muted">Your songs stay in the library.</p></div><form method="post">{% csrf_token %}<div class="delete-actions"><a href="{{ setlist.get_absolute_url }}">Keep setlist</a><button class="button button-danger" type="submit">Delete setlist</button></div></form>{% endblock %}
