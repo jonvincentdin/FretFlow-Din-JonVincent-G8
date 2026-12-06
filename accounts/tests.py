@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.db import IntegrityError, transaction
 from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
+from datetime import timedelta
 
 from .admin import FretFlowUserAdmin
 
@@ -159,13 +161,14 @@ class AccountTests(TestCase):
         response = self.client.post(reverse('accounts:profile'), {
             'first_name': 'Jamie', 'last_name': 'Player', 'email': 'jamie@example.com',
             'contact_number': '+63 900 123 4567', 'preferred_accidentals': 'flats',
-            'default_bpm': 100, 'id': self.other.pk, 'is_staff': 'true',
+            'tuning': 'standard', 'default_bpm': 100, 'id': self.other.pk, 'is_staff': 'true',
         })
         self.assertRedirects(response, reverse('accounts:profile'))
         self.member.refresh_from_db()
         self.other.refresh_from_db()
         self.assertEqual(self.member.first_name, 'Jamie')
         self.assertEqual(self.member.default_bpm, 100)
+        self.assertEqual(self.member.tuning, 'standard')
         self.assertFalse(self.member.is_staff)
         self.assertEqual(self.other.email, 'teacher@example.com')
         self.assertEqual(self.client.get(f'/accounts/profile/{self.other.pk}/').status_code, 404)
@@ -202,3 +205,50 @@ class AccountTests(TestCase):
         form_class = FretFlowUserAdmin(User, admin.site).get_form(request)
         self.assertIn('email', form_class.base_fields)
         self.assertTrue(form_class.base_fields['email'].required)
+
+    def test_username_and_password_rules(self):
+        for username in ('ab', 'x' * 31):
+            response = self.client.post(reverse('accounts:register'), self.registration_data(username=username))
+            self.assertIn('username', response.context['form'].errors)
+        for password in ('LettersOnly!', '1234567890'):
+            response = self.client.post(reverse('accounts:register'), self.registration_data(password1=password, password2=password))
+            self.assertIn('password2', response.context['form'].errors)
+
+    def test_five_failures_lock_login_for_fifteen_minutes(self):
+        url = reverse('accounts:login')
+        for attempt in range(5):
+            response = self.client.post(url, {'username': self.member.username, 'password': 'wrong'})
+            self.assertEqual(response.status_code, 200)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.failed_login_count, 5)
+        self.assertGreater(self.member.locked_until, timezone.now())
+        locked = self.client.post(url, {'username': self.member.username, 'password': self.password})
+        self.assertContains(locked, 'locked for 15 minutes')
+        self.assertNotIn('_auth_user_id', self.client.session)
+        User.objects.filter(pk=self.member.pk).update(locked_until=timezone.now() - timedelta(seconds=1))
+        response = self.client.post(url, {'username': self.member.username, 'password': self.password})
+        self.assertEqual(response.status_code, 302)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.failed_login_count, 0)
+        self.assertIsNone(self.member.locked_until)
+
+    def test_successful_login_uses_fixed_twenty_four_hour_window(self):
+        self.client.post(reverse('accounts:login'), {'username': self.member.username, 'password': self.password})
+        session = self.client.session
+        self.assertIn('login_started_at', session)
+        self.assertLessEqual(session.get_expiry_age(), 86400)
+        session['login_started_at'] = timezone.now().timestamp() - 86401
+        session.save()
+        response = self.client.get(reverse('accounts:profile'))
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_admin_login_uses_the_same_lockout(self):
+        admin_url = reverse('admin:login')
+        for _ in range(5):
+            self.client.post(admin_url, {'username': self.admin.username, 'password': 'wrong'})
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.failed_login_count, 5)
+        self.assertIsNotNone(self.admin.locked_until)
+        response = self.client.post(admin_url, {'username': self.admin.username, 'password': self.password})
+        self.assertContains(response, 'locked for 15 minutes')
