@@ -187,10 +187,10 @@ on December 6, 2026 so local sessions using that database no longer fail on
 missing columns. The current `main` application remains compatible and the
 `develop` to `main` release is still on hold.
 
-## Final SRS
+## Final SDD
 
-The current release-candidate SRS is in
-[`docs/FretFlow-Din-JonVincent-G8-SRS.pdf`](docs/FretFlow-Din-JonVincent-G8-SRS.pdf).
+The current release-candidate SDD is in
+[`docs/FretFlow-Din-JonVincent-G8-SDD.pdf`](docs/FretFlow-Din-JonVincent-G8-SDD.pdf).
 Its cover has the Deployment Link and GitHub Repository Link. It follows the
-provided SRS template's sections and describes the implementation in `develop`.
+provided document template's sections and describes the implementation in `develop`.
 Its release note must be updated after the final `main` deployment is verified.
