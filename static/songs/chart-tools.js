@@ -1,4 +1,24 @@
 (() => {
+  const chartControls = document.querySelector('.chart-controls');
+  if (chartControls) {
+    const capo = chartControls.querySelector('[name="capo"]');
+    const shift = chartControls.querySelector('[name="shift"]');
+    const shiftValue = chartControls.querySelector('.transpose-value');
+    let shiftTimer;
+    const updateChart = () => {
+      clearTimeout(shiftTimer);
+      if (chartControls.reportValidity()) chartControls.requestSubmit();
+    };
+    capo.addEventListener('change', updateChart);
+    shift.addEventListener('input', () => {
+      const value = Number(shift.value);
+      shiftValue.textContent = value === 0 ? 'Original' : `${value > 0 ? '+' : ''}${value} semitone${Math.abs(value) === 1 ? '' : 's'}`;
+      clearTimeout(shiftTimer);
+      shiftTimer = setTimeout(updateChart, 450);
+    });
+    shift.addEventListener('change', updateChart);
+  }
+
   const data = document.getElementById('chord-diagram-data');
   const viewer = document.getElementById('diagram-viewer');
   if (data && viewer) {
@@ -71,29 +91,47 @@
   const chart = document.getElementById('chart-sheet');
   if (!controls || !chart) return;
   const button = controls.querySelector('.scroll-toggle');
-  const bpm = controls.querySelector('.scroll-bpm');
-  const duration = Number(controls.dataset.duration);
-  const songBpm = Number(controls.dataset.songBpm) || Number(controls.dataset.bpm);
-  let frame = null, previous = null, target = 0;
-  function pause() { if (frame) cancelAnimationFrame(frame); frame = null; previous = null; button.textContent = 'Resume auto-scroll'; }
+  const speedInput = controls.querySelector('.scroll-speed');
+  const speedValue = controls.querySelector('.scroll-speed-value');
+  const speed = () => Number(speedInput.value);
+  speedInput.addEventListener('input', () => {
+    const formatted = speed().toFixed(1);
+    speedValue.textContent = `${formatted}×`;
+    speedInput.setAttribute('aria-valuetext', `${formatted} times`);
+  });
+  const pixelsPerSecond = 48;
+  let frame = null, previous = null, target = 0, scrollPosition = 0;
+  function pause(completed = false) {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previous = null;
+    button.textContent = completed ? 'Start auto-scroll' : 'Resume auto-scroll';
+  }
   function tick(now) {
     if (previous !== null) {
-      const speed = Math.max(40, Math.min(240, Number(bpm.value) || songBpm)) / songBpm;
-      const fullDistance = Math.max(0, target);
-      window.scrollBy(0, (now - previous) * fullDistance / (duration * 1000) * speed);
+      const elapsed = Math.min(100, now - previous);
+      scrollPosition = Math.min(target, scrollPosition + elapsed * pixelsPerSecond * speed() / 1000);
+      window.scrollTo(0, scrollPosition);
     }
     previous = now;
-    if (window.scrollY >= target - 1) { pause(); button.textContent = 'Start auto-scroll'; return; }
+    if (window.scrollY >= target - 1) { pause(true); return; }
     frame = requestAnimationFrame(tick);
   }
   button.addEventListener('click', () => {
-    if (frame) { pause(); return; }
-    if (!duration || !Number.isInteger(Number(bpm.value)) || bpm.value < 40 || bpm.value > 240) return;
-    target = Math.max(0, chart.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 24);
+    if (frame !== null) { pause(); return; }
+    if (!Number.isFinite(speed()) || speed() < 0.5 || speed() > 2) return;
+    const chartEnd = chart.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 24;
+    const pageEnd = document.documentElement.scrollHeight - window.innerHeight;
+    target = Math.max(0, Math.min(chartEnd, pageEnd));
     if (target <= window.scrollY) { button.textContent = 'Chart end reached'; return; }
+    scrollPosition = window.scrollY;
     button.textContent = 'Pause auto-scroll';
     frame = requestAnimationFrame(tick);
   });
-  ['wheel', 'touchstart'].forEach(type => window.addEventListener(type, () => { if (frame) pause(); }, {passive: true}));
-  window.addEventListener('keydown', event => { if (frame && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) pause(); });
+  ['wheel', 'touchstart'].forEach(type => window.addEventListener(type, event => {
+    if (frame !== null && !controls.contains(event.target)) pause();
+  }, {passive: true}));
+  window.addEventListener('keydown', event => {
+    if (frame !== null && event.target !== speedInput && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) pause();
+  });
 })();

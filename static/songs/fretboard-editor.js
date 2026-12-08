@@ -81,7 +81,7 @@
           cell.append(dot);
         }
         cell.addEventListener('click', () => {
-          if (strings[index] === fret) { strings[index] = 0; fingers[index] = 0; }
+          if (strings[index] === fret && fingers[index] === activeFinger()) { strings[index] = 0; fingers[index] = 0; }
           else { strings[index] = fret; fingers[index] = activeFinger(); }
           draw();
         });

@@ -15,9 +15,11 @@ h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1.1; margin: 0; }
 .stage-nav { display: flex; justify-content: space-between; gap: 16px; padding: 16px clamp(20px, 5vw, 72px); border-bottom: 1px solid #43464d; }
 .stage-nav button:disabled, .scroll-toggle:disabled { opacity: .5; cursor: default; }
 main { max-width: 1300px; margin: auto; padding: 24px clamp(20px, 5vw, 72px) 45vh; }
-.scroll-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 28px; color: #d4d6da; font-size: 15px; }
-.scroll-controls label { display: grid; gap: 5px; }
-.scroll-controls input { width: 90px; border: 1px solid #898d95; border-radius: 6px; padding: 8px; background: #24262c; color: #fff; }
+.scroll-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 28px; color: #d4d6da; font-size: 15px; }
+.scroll-speed-control { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.scroll-speed-control label { color: #f7f7f5; }
+.scroll-controls .scroll-speed { width: clamp(130px, 18vw, 220px); min-height: 32px; padding: 0; border: 0; background: transparent; accent-color: #f0ae4e; cursor: pointer; }
+.scroll-speed-value { min-width: 4ch; color: #f7f7f5; font-variant-numeric: tabular-nums; }
 .stage-chart { padding: clamp(16px, 3vw, 40px); border: 1px solid #454951; border-radius: 12px; background: #1b1d22; }
 .stage-line, .stage-tab { font: clamp(18px, 2.2vw, 27px)/1.75 ui-monospace, Consolas, monospace; }
 .stage-chords { display: flex; flex-wrap: wrap; }

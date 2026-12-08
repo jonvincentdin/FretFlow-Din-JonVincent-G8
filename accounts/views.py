@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import BooleanField, Case, Q, Value, When
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -66,7 +66,9 @@ def dashboard(request):
 def member_dashboard(request):
     if request.user.is_staff:
         raise PermissionDenied
-    songs = request.user.songs.defer('content')
+    songs = request.user.songs.defer('content').annotate(
+        has_chart=Case(When(content='', then=Value(False)), default=Value(True), output_field=BooleanField()),
+    )
     return render(request, 'accounts/member_dashboard.html', {
         'song_count': songs.count(), 'recent_songs': songs[:5],
         'setlist_count': request.user.setlists.count(),

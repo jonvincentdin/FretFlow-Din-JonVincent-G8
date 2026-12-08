@@ -19,7 +19,7 @@
 </section>
 
 <section class="diagram-section" id="voicing-editor" aria-labelledby="editor-title">
-    <div class="section-heading"><div><h2 id="editor-title">Make a voicing</h2><p class="muted">Tap a string and fret to place a finger. Tap the marker above a string to switch between open and muted.</p></div></div>
+    <div class="section-heading"><div><h2 id="editor-title">Make a voicing</h2><p class="muted">Place dots on multiple strings at the same fret. Select another finger and tap a dot to change its number; tap it again to remove it. Use the markers above for open or muted strings.</p></div></div>
     <form method="post" class="song-form diagram-form" id="diagram-form">
         {% csrf_token %}{{ form.non_field_errors }}
         <div class="song-metadata"><div class="field">{{ form.chord.as_field_group }}</div><div class="field">{{ form.name.as_field_group }}</div></div>
@@ -59,4 +59,4 @@
 </section>
 {{ diagram_data|json_script:'diagram-editor-data' }}
 {% endblock %}
-{% block extra_js %}<script defer src="{% static 'songs/fretboard-editor.js' %}"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'songs/fretboard-editor.js' %}?v=20261208-1"></script>{% endblock %}

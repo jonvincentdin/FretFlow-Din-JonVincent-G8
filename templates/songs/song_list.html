@@ -3,7 +3,7 @@
 {% block content %}
     <div class="page-heading song-heading">
         <div><h1>Your song library</h1><p class="muted">The chords, lyrics and tabs you want to keep.</p></div>
-        <a class="button" href="{% url 'songs:create' %}">Add a song</a>
+        <div class="song-heading-actions"><a class="button button-secondary" href="{% url 'songs:catalog' %}">Browse songs</a><a class="button" href="{% url 'songs:create' %}">Add a song</a></div>
     </div>
     <form method="get" class="song-search" role="search">
         <div class="field"><label for="song-search">Search title or artist</label><input id="song-search" type="search" name="q" value="{{ query }}" maxlength="200"></div>
@@ -25,6 +25,6 @@
     {% elif query %}
         <section class="library-empty"><h2>No matching songs.</h2><p>Try another title or artist, or clear your search to see your library.</p><a href="{% url 'songs:list' %}">Show all songs</a></section>
     {% else %}
-        <section class="library-empty"><h2>Start with one song.</h2><p>Add a title and paste your chord sheet or tablature. Your saved songs stay in your personal library.</p></section>
+        <section class="library-empty"><h2>Start with one song.</h2><p>Write your own sheet or browse song titles to start a chart. Your saved songs stay in your personal library.</p><a href="{% url 'songs:catalog' %}">Browse songs</a></section>
     {% endif %}
 {% endblock %}

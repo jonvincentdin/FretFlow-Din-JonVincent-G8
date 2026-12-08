@@ -57,6 +57,13 @@ class SetlistTests(TestCase):
         self.assertEqual(self.setlist.entries.count(), 50)
         self.assertEqual(self.add(self.song2).status_code, 400)
 
+    def test_title_only_draft_cannot_be_added_to_setlist(self):
+        draft = Song.objects.create(owner=self.member, title='Creep', artist='Radiohead', content='')
+        response = self.client.get(self.setlist.get_absolute_url())
+        self.assertNotIn(draft, response.context['add_form'].fields['song'].queryset)
+        self.assertEqual(self.add(draft).status_code, 400)
+        self.assertFalse(self.setlist.entries.exists())
+
     def test_reorder_remove_and_song_cascade_close_gaps(self):
         for song in (self.song1, self.song2, self.song3):
             self.add(song)
@@ -97,6 +104,15 @@ class SetlistTests(TestCase):
         self.client.post(nav, {'direction': 'previous'})
         self.assertContains(self.client.get(reverse('setlists:stage', args=[self.setlist.pk])), 'First song')
         self.assertEqual(StageSession.objects.filter(owner=self.member, status='active').count(), 1)
+
+    def test_stage_auto_scroll_does_not_require_song_duration(self):
+        self.add(self.song3)
+        self.client.post(reverse('setlists:stage_start', args=[self.setlist.pk]))
+        stage = self.client.get(reverse('setlists:stage', args=[self.setlist.pk]))
+        self.assertContains(stage, '<button class="scroll-toggle" type="button">Start auto-scroll</button>', html=True)
+        self.assertContains(stage, 'class="scroll-speed" type="range"')
+        self.assertNotContains(stage, 'Add a duration to this song to use auto-scroll.')
+        self.assertNotContains(stage, 'Scroll BPM')
 
     def test_stage_session_ends_on_exit_or_logout(self):
         self.add(self.song1)

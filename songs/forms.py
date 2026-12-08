@@ -1,7 +1,8 @@
 from django import forms
 
-from .models import ChordDiagram, Song
+from .models import ChordDiagram, PresetSong, Song
 from .chart import CHORD_NAME
+from .chord_import import convert_chord_over_lyrics
 
 
 class SongForm(forms.ModelForm):
@@ -11,7 +12,7 @@ class SongForm(forms.ModelForm):
             'rows': 18, 'spellcheck': 'false', 'wrap': 'off',
             'class': 'song-editor',
         }),
-        help_text='Type lyrics normally. Use the visual editor to place chords and add six-string tabs. Up to 50,000 characters.',
+        help_text='Paste inline [C] chords, chord lines above lyrics, or six-line guitar tabs. Chord lines convert when you save. Up to 50,000 characters.',
     )
 
     class Meta:
@@ -24,7 +25,10 @@ class SongForm(forms.ModelForm):
         content = self.cleaned_data['content']
         if not content.strip():
             raise forms.ValidationError('Add some chords, lyrics or tablature before saving.')
-        return content
+        converted = convert_chord_over_lyrics(content)
+        if len(converted) > 50000:
+            raise forms.ValidationError('The song sheet must be 50,000 characters or fewer after converting chords.')
+        return converted
 
     def clean(self):
         cleaned = super().clean()
@@ -34,6 +38,53 @@ class SongForm(forms.ModelForm):
             duplicate = Song.objects.filter(owner_id=self.instance.owner_id, title__iexact=title, artist__iexact=artist or '').exclude(pk=self.instance.pk)
             if duplicate.exists():
                 self.add_error('title', 'You already have a song with this title and artist.')
+        return cleaned
+
+
+class PresetSongForm(forms.ModelForm):
+    content = forms.CharField(
+        label='Preset song sheet', max_length=50000, strip=False,
+        widget=forms.Textarea(attrs={
+            'rows': 18, 'spellcheck': 'false', 'wrap': 'off', 'class': 'song-editor',
+        }),
+        help_text='Paste lyrics, inline [C] chords, chord lines above lyrics, or six-line guitar tabs. Up to 50,000 characters.',
+    )
+
+    class Meta:
+        model = PresetSong
+        fields = (
+            'title', 'artist', 'year', 'original_key', 'tempo_bpm', 'duration_seconds',
+            'source_url', 'chord_source_url', 'is_published', 'content',
+        )
+        labels = {
+            'artist': 'Artist', 'year': 'Release year (optional)',
+            'tempo_bpm': 'Tempo (BPM)', 'duration_seconds': 'Duration (seconds)',
+            'source_url': 'Song info URL (optional)',
+            'chord_source_url': 'Chord reference URL (optional)',
+            'is_published': 'Show in preset library',
+        }
+        widgets = {
+            'year': forms.NumberInput(attrs={'min': 1, 'max': 9999}),
+            'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240}),
+            'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800}),
+        }
+
+    def clean_content(self):
+        content = self.cleaned_data['content']
+        if not content.strip():
+            raise forms.ValidationError('Add a song sheet before saving the preset.')
+        converted = convert_chord_over_lyrics(content)
+        if len(converted) > 50000:
+            raise forms.ValidationError('The song sheet must be 50,000 characters or fewer after converting chords.')
+        return converted
+
+    def clean(self):
+        cleaned = super().clean()
+        title, artist = cleaned.get('title'), cleaned.get('artist')
+        if title and artist and PresetSong.objects.filter(
+            title__iexact=title, artist__iexact=artist,
+        ).exclude(pk=self.instance.pk).exists():
+            self.add_error('title', 'This artist already has a preset with that title.')
         return cleaned
 
 
