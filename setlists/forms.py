@@ -22,7 +22,7 @@ class AddSongForm(forms.Form):
 
     def __init__(self, *args, owner, setlist, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['song'].queryset = Song.objects.filter(owner=owner).exclude(setlist_entries__setlist=setlist).order_by('title')
+        self.fields['song'].queryset = Song.objects.filter(owner=owner).exclude(content='').exclude(setlist_entries__setlist=setlist).order_by('title')
 
 
 class SetlistSongForm(forms.ModelForm):

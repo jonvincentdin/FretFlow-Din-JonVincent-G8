@@ -6,6 +6,11 @@
         <a class="button" href="{% url 'accounts:admin_accounts' %}">View accounts</a>
     </div>
     <div class="dashboard-grid">
+    <section class="workspace-panel admin-panel" aria-labelledby="presets-title">
+        <h2 id="presets-title">Preset library</h2>
+        <p>Add songs, edit their lyrics and chords, and choose which presets members can browse.</p>
+        <a href="{% url 'songs:admin_presets' %}">Manage preset songs</a>
+    </section>
     <section class="workspace-panel admin-panel" aria-labelledby="admin-title">
         <h2 id="admin-title">Accounts &amp; permissions</h2>
         <p>Open the account directory to review each member or staff account in FretFlow.</p>

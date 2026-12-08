@@ -103,6 +103,12 @@ The editor preserves spacing and accepts up to 50,000 characters. Search
 matches titles and artists; the library pages through 20 songs at a time.
 The dashboard shows the Member's real song total and five most recent edits.
 
+The Browse songs page lists twelve database-backed starter presets. Staff can
+create, edit, hide, or publish preset songs at `/songs/presets/`, including their
+lyrics and chords. A Member imports an editable copy; later staff edits affect
+future imports without overwriting an existing Member chart. The seeded presets
+currently contain simplified chords and need lyrics entered by staff.
+
 Every read, edit and delete is scoped to the signed-in Member. Another Member's
 song URL returns 404; staff accounts cannot open the Member song workspace.
 Deletion requires a confirmation page and a CSRF-protected POST.
@@ -122,9 +128,9 @@ The saved sheet stays unchanged. Click, hover, or focus a chord for its vector
 diagram. Eight common open shapes are built in; members can save up to 50
 private custom voicings. A missing shape reports "Diagram unavailable".
 
-Auto-scroll requires a song duration of 30 to 1800 seconds and uses the song's
-tempo or the member's default. Members can start, pause, resume, and adjust
-speed from 40 to 240 BPM. Manual scrolling pauses the reader.
+Members can start, pause, and resume auto-scroll on a chart even when the song
+has no duration. The Speed slider adjusts scrolling from 0.5× to 2.0×; manual
+scrolling pauses it. A song's tempo and duration remain editable metadata.
 
 Setlists contain up to 50 owned songs. Members can add, remove, and reorder
 songs; set a key, capo, and BPM for one setlist entry; and start a dark Stage
@@ -187,10 +193,10 @@ on December 6, 2026 so local sessions using that database no longer fail on
 missing columns. The current `main` application remains compatible and the
 `develop` to `main` release is still on hold.
 
-## Final SRS
+## Final SDD
 
-The current release-candidate SRS is in
-[`docs/FretFlow-Din-JonVincent-G8-SRS.pdf`](docs/FretFlow-Din-JonVincent-G8-SRS.pdf).
+The current release-candidate SDD is in
+[`docs/FretFlow-Din-JonVincent-G8-SDD.pdf`](docs/FretFlow-Din-JonVincent-G8-SDD.pdf).
 Its cover has the Deployment Link and GitHub Repository Link. It follows the
-provided SRS template's sections and describes the implementation in `develop`.
+provided document template's sections and describes the implementation in `develop`.
 Its release note must be updated after the final `main` deployment is verified.

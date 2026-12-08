@@ -1,0 +1,31 @@
+{% extends 'songs/base.html' %}
+{% block title %}Browse songs · FretFlow{% endblock %}
+{% block content %}
+    <div class="page-heading song-heading">
+        <div><h1>Browse songs</h1><p class="muted">Add an editable copy of a preset song sheet to your library.</p></div>
+        <a class="button button-secondary" href="{% url 'songs:list' %}">Back to your library</a>
+    </div>
+    <p class="catalog-note">Admins maintain these presets. Your imported copy is yours to edit, and later preset changes will not replace your work.</p>
+    {% for group in catalog_groups %}
+        <section class="catalog-group" aria-labelledby="catalog-artist-{{ forloop.counter }}">
+            <div class="catalog-group-heading"><h2 id="catalog-artist-{{ forloop.counter }}">{{ group.artist }}</h2></div>
+            <ul class="catalog-song-list">
+                {% for item in group.songs %}
+                    <li class="catalog-song-row">
+                        <div class="catalog-song-name"><strong>{{ item.entry.title }}</strong><span class="muted">{% if item.entry.year %}{{ item.entry.year }} · {% endif %}{{ group.artist }}</span></div>
+                        <div class="catalog-song-actions">
+                            {% if item.entry.source_url %}<a href="{{ item.entry.source_url }}" target="_blank" rel="noopener noreferrer">Song info ↗</a>{% endif %}
+                            {% if item.entry.chord_source_url %}<a href="{{ item.entry.chord_source_url }}" target="_blank" rel="noopener noreferrer">Chord reference ↗</a>{% endif %}
+                            {% if item.saved and not item.saved.needs_chords %}
+                                <a class="button button-secondary" href="{% url 'songs:detail' item.saved.id %}">In your library</a>
+                            {% else %}
+                                <form method="post" action="{% url 'songs:catalog_add' item.entry.slug %}">{% csrf_token %}<button class="button" type="submit" aria-label="{% if item.saved %}Add preset sheet to{% else %}Add{% endif %} {{ item.entry.title }} by {{ group.artist }}">{% if item.saved %}Add preset sheet{% else %}Add to library{% endif %}</button></form>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% empty %}<div class="library-empty"><h2>No preset songs yet</h2><p>Check back after an admin publishes a song.</p></div>
+    {% endfor %}
+{% endblock %}
