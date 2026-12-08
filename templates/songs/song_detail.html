@@ -2,27 +2,57 @@
 {% block title %}{{ song.title }} · FretFlow{% endblock %}
 {% block content %}
     <a class="back-link" href="{% url 'songs:list' %}">Back to library</a>
-    <div class="page-heading song-heading">
-        <div><h1>{{ song.title }}</h1>{% if song.artist %}<p class="song-artist muted">{{ song.artist }}</p>{% endif %}</div>
-        <a class="button" href="{% url 'songs:edit' song.pk %}">Edit song</a>
-    </div>
-    <div class="sheet-heading"><h2>Chart</h2><span class="muted">Chords over lyrics, tabs aligned</span></div>
-    <div class="chart-sheet" role="region" aria-label="Formatted song chart">
+    <section class="song-reader" aria-labelledby="song-title">
+        <header class="song-reader-header">
+            <div class="song-reader-heading">
+                <div><h1 id="song-title">{{ song.title }}</h1>{% if song.artist %}<p class="song-artist muted">{{ song.artist }}</p>{% endif %}</div>
+                <div class="song-heading-actions">
+                    {% if song.content %}<a class="button" href="{% url 'songs:stage' song.pk %}{% if offset or capo %}?shift={{ offset }}&amp;capo={{ capo }}{% endif %}">Play song</a>{% endif %}
+                    <a class="button button-secondary" href="{% url 'songs:edit' song.pk %}">{% if song.content %}Edit song{% else %}Add chart{% endif %}</a>
+                </div>
+            </div>
+            {% if song.content %}
+            <form class="chart-controls" method="get" aria-label="Chart controls">
+                <div class="reader-meta"><span>Tuning:</span><strong>E A D G B E</strong></div>
+                <div class="reader-meta"><span>Key:</span><strong>{{ song.original_key }}</strong></div>
+                <label class="reader-capo">Capo: <select name="capo"><option value="0" {% if capo == 0 %}selected{% endif %}>No Fret</option><optgroup label="Open chord shapes">{% for fret in highlighted_capo_frets %}<option value="{{ fret }}" {% if fret == capo %}selected{% endif %}>Fret {{ fret }}</option>{% endfor %}</optgroup><optgroup label="More frets">{% for fret in other_capo_frets %}<option value="{{ fret }}" {% if fret == capo %}selected{% endif %}>Fret {{ fret }}</option>{% endfor %}</optgroup></select></label>
+                <div class="reader-transpose"><label for="transpose-shift">Transpose</label><input id="transpose-shift" name="shift" type="range" min="-11" max="11" step="1" value="{{ offset }}"><output class="transpose-value" for="transpose-shift">{{ shift_label }}</output></div>
+                <noscript><button class="button button-secondary" type="submit">Update chart</button></noscript>
+            </form>
+            <div class="reader-chart-tools">
+                <div class="scroll-controls" data-duration="{{ song.duration_seconds|default:'' }}" data-base-bpm="{{ scroll_bpm }}">
+                    <div class="scroll-speed-control"><label for="scroll-speed">Speed</label><input id="scroll-speed" class="scroll-speed" type="range" min="40" max="240" step="1" value="{{ scroll_bpm }}" aria-valuetext="{{ scroll_bpm }} beats per minute"><output class="scroll-speed-value" for="scroll-speed">{{ scroll_bpm }} BPM</output></div>
+                    <button class="button button-secondary scroll-toggle" type="button" {% if not song.duration_seconds %}disabled{% endif %}>Start auto-scroll</button>
+                </div>
+                <p class="scroll-duration-note muted">{% if song.duration_seconds %}Paced over {{ song.duration_seconds }} seconds.{% else %}Add a duration (30–1800 seconds) to enable auto-scroll. <a href="{% url 'songs:edit' song.pk %}">Edit song</a>{% endif %}</p>
+                <span class="muted chart-hint">Select a chord to see its fretboard shape.</span>
+            </div>
+            {% endif %}
+        </header>
+        <div class="chart-sheet" role="region" aria-label="Formatted song chart" id="chart-sheet">
+        {% if song.content %}
         {% for block in chart_blocks %}
             {% if block.kind == 'chords' %}
-                <div class="chart-line chart-chords">{% for part in block.parts %}<span class="chart-part"><span class="chart-chord">{{ part.chord }}</span><span class="chart-lyric">{{ part.lyric }}</span></span>{% endfor %}</div>
+                <div class="chart-line chart-chords">{% for part in block.parts %}<span class="chart-part"><span class="chart-chord">{% if part.chord %}<button type="button" class="chord-button" data-chord="{{ part.chord }}" aria-label="Show {{ part.chord }} diagram">{{ part.chord }}</button>{% endif %}</span><span class="chart-lyric">{{ part.lyric }}</span></span>{% endfor %}</div>{% if block.warning %}<p class="chart-warning">Unrecognized chord shown as plain text.</p>{% endif %}
             {% elif block.kind == 'tab' %}
                 <pre class="chart-tab" tabindex="0" role="region" aria-label="Tablature; scroll horizontally for long lines"><code>{{ block.text }}</code></pre>
             {% elif block.kind == 'blank' %}
                 <div class="chart-blank" aria-hidden="true"></div>
             {% else %}
-                <div class="chart-line chart-text">{{ block.text }}</div>
+                <div class="chart-line chart-text">{{ block.text }}</div>{% if block.warning %}<p class="chart-warning">Check this chord or tab; it is shown as plain text.</p>{% endif %}
             {% endif %}
         {% endfor %}
-    </div>
-    <details class="chart-source">
+        {% else %}
+            <div class="catalog-draft-empty"><h2>Chart not added yet</h2><p>{% if catalog_entry %}Add a simplified guitar chord sheet, or write your own.{% else %}Set this song's key and add your own chords, lyrics, or tab.{% endif %}</p>{% if catalog_entry %}<form method="post" action="{% url 'songs:catalog_add' catalog_entry.slug %}">{% csrf_token %}<button class="button" type="submit">Add starter chords</button></form>{% endif %}<a class="button button-secondary" href="{% url 'songs:edit' song.pk %}">Write your own sheet</a></div>
+        {% endif %}
+        </div>
+    </section>
+    <div id="diagram-viewer" class="diagram-viewer" hidden role="dialog" aria-label="Chord diagram"><button type="button" class="diagram-close" aria-label="Close diagram">×</button><h3 class="diagram-title"></h3><div class="diagram-art"></div><p class="diagram-status"></p></div>
+    {{ diagrams|json_script:'chord-diagram-data' }}
+    {% if song.content %}<details class="chart-source">
         <summary>View original text</summary>
         <pre class="song-sheet" tabindex="0" role="region" aria-label="Original song sheet; scroll horizontally for long lines"><code>{{ song.content }}</code></pre>
-    </details>
+    </details>{% endif %}
     <div class="song-footer"><span class="muted">Last edited {{ song.updated_at|date:'M j, Y' }}</span><a class="danger-link" href="{% url 'songs:delete' song.pk %}">Delete song</a></div>
 {% endblock %}
+{% block extra_js %}{% load static %}<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-9"></script>{% endblock %}

@@ -10,11 +10,10 @@ import re
 CHORD_MARKER = re.compile(r"\[([^\]\n]+)\]")
 CHORD_NAME = re.compile(
     r"^[A-G](?:#|b)?"
-    r"(?:(?:maj|min|dim|aug|sus2|sus4|sus|add(?:2|4|9|11|13)|m|M)?"
-    r"(?:5|6|7|9|11|13)?(?:[#b](?:5|9|11|13))*)"
+    r"(?:maj7|sus2|sus4|add9|dim|aug|m7|m|7)?"
     r"(?:/[A-G](?:#|b)?)?$"
 )
-TAB_LINE = re.compile(r"^\s*(?:[eEADGB]|[1-6])\s*\|.*-", re.IGNORECASE)
+TAB_LINE = re.compile(r"^\s*([eEADGB])\s*\|.*$", re.IGNORECASE)
 
 
 def _chord_line(line):
@@ -36,7 +35,10 @@ def _chord_line(line):
     if chord is None:
         return None
     parts.append({'chord': chord, 'lyric': line[previous_end:]})
-    return {'kind': 'chords', 'parts': parts}
+    block = {'kind': 'chords', 'parts': parts}
+    if any(not CHORD_NAME.fullmatch(m[1]) for m in CHORD_MARKER.finditer(line)):
+        block['warning'] = True
+    return block
 
 
 def format_chart(content):
@@ -46,7 +48,11 @@ def format_chart(content):
 
     def flush_tab():
         if tab_lines:
-            blocks.append({'kind': 'tab', 'text': '\n'.join(tab_lines)})
+            labels = [TAB_LINE.match(line)[1] for line in tab_lines]
+            if len(labels) == 6 and labels == ['e', 'B', 'G', 'D', 'A', 'E']:
+                blocks.append({'kind': 'tab', 'text': '\n'.join(tab_lines)})
+            else:
+                blocks.append({'kind': 'text', 'text': '\n'.join(tab_lines), 'warning': True})
             tab_lines.clear()
 
     for line in content.replace('\r\n', '\n').replace('\r', '\n').split('\n'):
@@ -57,6 +63,9 @@ def format_chart(content):
         if not line:
             blocks.append({'kind': 'blank'})
         else:
-            blocks.append(_chord_line(line) or {'kind': 'text', 'text': line})
+            block = _chord_line(line) or {'kind': 'text', 'text': line}
+            if block['kind'] == 'text' and any(not CHORD_NAME.fullmatch(m[1]) for m in CHORD_MARKER.finditer(line)):
+                block['warning'] = True
+            blocks.append(block)
     flush_tab()
     return blocks

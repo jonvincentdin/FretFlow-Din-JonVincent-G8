@@ -1,0 +1,398 @@
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../accounts/fonts/InstrumentSans.ttf') format('truetype');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-control) var(--color-surface);
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: 16px/1.55 var(--font-body);
+}
+::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a {
+    color: var(--color-primary);
+    text-underline-offset: 4px;
+}
+a:hover { color: var(--color-secondary); }
+a:visited { color: var(--color-primary); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    top: -80px;
+    left: 16px;
+    z-index: 30;
+    padding: 12px 20px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* Header */
+.stage-header {
+    background: var(--color-raised);
+    border-bottom: 1px solid var(--color-border);
+}
+.stage-header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px clamp(20px, 4vw, 48px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+.stage-title-group { min-width: 0; }
+.stage-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.stage-eyebrow img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+}
+.stage-header h1 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: clamp(28px, 3.8vw, 44px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+.stage-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+.stage-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.stage-meta-artist {
+    color: var(--color-text-muted);
+    margin-right: 4px;
+}
+
+.stage-exit {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease;
+}
+.stage-exit:visited { color: var(--color-text); }
+.stage-exit:hover {
+    background: var(--color-border);
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+}
+
+/* Main Stage Canvas */
+main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px clamp(20px, 4vw, 48px) 45vh;
+}
+
+/* Sticky Performance Toolbar */
+.stage-toolbar {
+    position: sticky;
+    top: 14px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: rgba(17, 17, 21, .92);
+    backdrop-filter: blur(10px);
+}
+
+.scroll-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+.scroll-speed-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.scroll-speed-control label {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.scroll-controls .scroll-speed {
+    width: clamp(130px, 18vw, 210px);
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+.scroll-speed-value {
+    min-width: 68px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.scroll-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 14px;
+    font-weight: 600;
+    transition: background .15s ease, opacity .15s ease;
+}
+.scroll-toggle:hover:not(:disabled) {
+    background: var(--color-secondary);
+}
+.scroll-toggle:disabled {
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    cursor: not-allowed;
+}
+
+.scroll-status {
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Setlist Navigation inside Toolbar */
+.stage-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.stage-nav form { margin: 0; }
+.stage-nav button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background .15s ease, border-color .15s ease;
+}
+.stage-nav button:hover:not(:disabled) {
+    background: var(--color-border);
+    border-color: var(--color-text-muted);
+}
+.stage-nav button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* Duration notice */
+.scroll-duration-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius-control);
+    background: var(--color-raised);
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+.scroll-duration-note a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+}
+.scroll-duration-note a:hover { color: var(--color-secondary); }
+
+/* Stage Chart Surface */
+.stage-chart {
+    padding: clamp(22px, 3.5vw, 42px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+}
+.stage-line, .stage-tab {
+    font: clamp(17px, 2vw, 24px)/1.75 var(--font-mono);
+}
+.stage-chords {
+    display: flex;
+    flex-wrap: wrap;
+}
+.stage-part {
+    display: inline-flex;
+    flex-direction: column;
+    max-width: 100%;
+}
+.stage-chord {
+    color: var(--color-primary);
+    font-weight: 700;
+    min-height: 1.75em;
+}
+.stage-lyric, .stage-text {
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+}
+.stage-tab {
+    margin: 8px 0;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    tab-size: 4;
+}
+.stage-blank { height: 1.35em; }
+.stage-warning {
+    color: var(--color-accent);
+    font-size: 13px;
+    margin: 4px 0 10px;
+}
+.chord-button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+}
+.chord-button:hover { color: var(--color-secondary); }
+
+/* Floating Chord Diagram Viewer */
+.diagram-viewer {
+    position: fixed;
+    z-index: 20;
+    right: 24px;
+    bottom: 24px;
+    width: min(300px, calc(100vw - 48px));
+    max-height: 70vh;
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
+}
+.diagram-viewer[hidden] { display: none; }
+.diagram-viewer h2 {
+    margin: 0 36px 12px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+.diagram-viewer svg {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    margin: auto;
+}
+.diagram-art select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-control);
+    background: var(--color-raised);
+    color: var(--color-text);
+}
+.diagram-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 26px;
+    line-height: 1;
+}
+.diagram-close:hover { color: var(--color-text); }
+.diagram-status {
+    margin: 8px 0 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .stage-header-inner { flex-direction: column; align-items: stretch; }
+    .stage-exit { align-self: flex-start; }
+    .stage-toolbar { position: static; flex-direction: column; align-items: stretch; }
+    .stage-nav { justify-content: space-between; }
+    .stage-nav form { flex: 1; }
+    .stage-nav button { width: 100%; }
+}

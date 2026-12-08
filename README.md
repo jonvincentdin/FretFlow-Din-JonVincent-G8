@@ -4,9 +4,10 @@ A Django workspace for guitar practice and live performance.
 
 Deployment Link: https://fretflow-din-jonvincent-g8.onrender.com/
 
-Accounts and a private song library are available. Saved bracketed chords and
-ASCII tabs render as readable charts. Transposition, diagrams and setlists are
-planned for later steps.
+The `develop` branch implements private songs, chart transposition, capo
+suggestions, custom chord diagrams, auto-scroll, setlists, and Stage View.
+The public Render URL currently runs the earlier `main` release. The final
+`develop` to `main` merge and redeployment are pending the owner's approval.
 
 ## Run on Windows
 
@@ -71,20 +72,42 @@ Create the site's administrator privately:
 
 No default administrator or shared password is included.
 
+For evaluation, `python manage.py seed_demo` creates `demo_member_g8` and
+`demo_admin_g8` plus three sample songs and one setlist. It requires
+`FRETFLOW_DEMO_MEMBER_PASSWORD` and `FRETFLOW_DEMO_ADMIN_PASSWORD` in the
+environment, validates both passwords, and can be run again without duplicating
+sample data. The demo Admin is staff but not a superuser and has no Django
+model-edit permissions. The hosted migrations are applied; run this in the
+Render shell after the new application code is deployed. Add only these test
+accounts and their test passwords to this README before submission; no working
+demo credentials exist on the current
+`main` deployment yet.
+
 In Git Bash, activate `.venv` and run `python manage.py createsuperuser`.
 If an old database URL was exported in that shell, run `unset DATABASE_URL
 SUPABASE_URL` first so Django reads the current `.env` values.
 
 ## Song library
 
-Members can add a title, optional artist, and a chord sheet or ASCII tab.
-Place a chord marker such as `[Am]` before the lyric it belongs to. The song
-page displays that chord above the lyric; consecutive ASCII tab lines keep
-their alignment in one horizontally scrollable staff. Unknown markers remain
-visible as text. The original source is available on the same page.
+Members can add a title, optional artist, original key, tempo, duration, and a
+chord sheet or ASCII tab. In the visual editor, type or paste lyric lines, drag
+a chord onto a word, or tap a chord and then a word. Existing chord chips can
+be dragged or tapped to move them. Insert a six-string tab block and edit its
+labeled rows without typing tab prefixes. The editor stores these actions in
+the existing song-sheet format, so older songs remain editable and the chart
+reader, transposition, and Stage View keep working. The song page displays
+chords above lyrics; valid six-line ASCII tab staves stay aligned in a
+horizontally scrollable block. Unknown chord markers and malformed tabs remain
+visible with a warning. The original source is available on the song page.
 The editor preserves spacing and accepts up to 50,000 characters. Search
 matches titles and artists; the library pages through 20 songs at a time.
 The dashboard shows the Member's real song total and five most recent edits.
+
+The Browse songs page lists twelve database-backed starter presets. Staff can
+create, edit, hide, or publish preset songs at `/songs/presets/`, including their
+lyrics and chords. A Member imports an editable copy; later staff edits affect
+future imports without overwriting an existing Member chart. The seeded presets
+currently contain simplified chords and need lyrics entered by staff.
 
 Every read, edit and delete is scoped to the signed-in Member. Another Member's
 song URL returns 404; staff accounts cannot open the Member song workspace.
@@ -93,8 +116,26 @@ Deletion requires a confirmation page and a CSRF-protected POST.
 Chart formatting uses the saved Song record in the private `fretflow` PostgreSQL
 schema. Create, view, edit and delete all work through member pages; the chart
 updates from the saved content on every view. Long tab lines scroll within the
-chart instead of widening the page. Transposition, diagrams, auto-scrolling
-and setlists belong to later steps.
+chart instead of widening the page. A song cannot reuse the same title and
+artist in one member's library.
+
+## Chart and performance tools
+
+The song page transposes recognized chords by -11 to +11 semitones and displays
+capo shapes for frets 0 to 12. Notes use the member's sharp or flat preference.
+Up to three capo frets are suggested by how many open chord shapes they produce.
+The saved sheet stays unchanged. Click, hover, or focus a chord for its vector
+diagram. Eight common open shapes are built in; members can save up to 50
+private custom voicings. A missing shape reports "Diagram unavailable".
+
+Members can start, pause, and resume auto-scroll on a chart even when the song
+has no duration. The Speed slider adjusts scrolling from 0.5× to 2.0×; manual
+scrolling pauses it. A song's tempo and duration remain editable metadata.
+
+Setlists contain up to 50 owned songs. Members can add, remove, and reorder
+songs; set a key, capo, and BPM for one setlist entry; and start a dark Stage
+View with next/previous controls and auto-scroll. Only one Stage View is active
+per member, and signing out ends it.
 
 ## Checks
 
@@ -140,7 +181,22 @@ Session pooler `DATABASE_URL` privately in Render. Its automatically supplied
 HTTPS origins. The database URL must use SSL and point to the existing private
 `fretflow` schema configured in Django.
 
-After the `develop` to `main` deployment on December 6, 2026, the public home
-and login pages, Django admin CSS, and site CSS returned HTTP 200; an invalid
-URL returned the custom HTTP 404 page. Private-window account and song workflow
-checks and evaluator test-account details still need to be recorded.
+The earlier `main` deployment on December 6, 2026 returned HTTP 200 for the
+public home and login pages, Django admin CSS, and site CSS; an invalid URL
+returned the custom HTTP 404 page. The new release requires another deployment,
+private-window login/core-feature checks, and test accounts
+for Member and Admin before submission. Do not treat the older live site as
+verification of the new `develop` features.
+
+The pending `develop` migrations were applied to the hosted PostgreSQL database
+on December 6, 2026 so local sessions using that database no longer fail on
+missing columns. The current `main` application remains compatible and the
+`develop` to `main` release is still on hold.
+
+## Final SDD
+
+The current release-candidate SDD is in
+[`docs/FretFlow-Din-JonVincent-G8-SDD.pdf`](docs/FretFlow-Din-JonVincent-G8-SDD.pdf).
+Its cover has the Deployment Link and GitHub Repository Link. It follows the
+provided document template's sections and describes the implementation in `develop`.
+Its release note must be updated after the final `main` deployment is verified.

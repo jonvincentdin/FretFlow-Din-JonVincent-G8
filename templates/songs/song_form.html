@@ -1,15 +1,37 @@
 {% extends 'songs/base.html' %}
-{% block title %}{% if song %}Edit song{% else %}Add a song{% endif %} · FretFlow{% endblock %}
+{% load static %}
+{% block title %}{% if is_preset_admin %}{% if song %}Edit preset song{% else %}Add preset song{% endif %}{% elif song %}Edit song{% else %}Add a song{% endif %} · FretFlow{% endblock %}
 {% block content %}
-    <div class="page-heading"><h1>{% if song %}Edit your song{% else %}Add a song{% endif %}</h1><p class="muted">Save a chord sheet or tablature and read it as a formatted chart.</p></div>
-    <form method="post" class="song-form">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        <div class="song-metadata"><div class="field">{{ form.title.as_field_group }}</div><div class="field">{{ form.artist.as_field_group }}</div></div>
-        <div class="field">{{ form.content.as_field_group }}</div>
-        <div class="form-actions">
-            <a href="{% if song %}{{ song.get_absolute_url }}{% else %}{% url 'songs:list' %}{% endif %}">Cancel</a>
-            <button class="button" type="submit">{% if song %}Save changes{% else %}Save song{% endif %}</button>
-        </div>
-    </form>
+<a class="back-link" href="{% if is_preset_admin %}{% url 'songs:admin_presets' %}{% elif song %}{{ song.get_absolute_url }}{% else %}{% url 'songs:list' %}{% endif %}">{% if is_preset_admin %}Back to preset library{% elif song %}Back to song{% else %}Back to library{% endif %}</a>
+<section class="song-edit-panel" aria-labelledby="song-edit-title">
+    <div class="song-edit-heading">
+        <div><h1 id="song-edit-title">{% if is_preset_admin %}{% if song %}Edit preset song{% else %}Add preset song{% endif %}{% elif song and not song.content %}Add a chart{% elif song %}Edit song{% else %}Add a song{% endif %}</h1><p class="muted">{% if is_preset_admin %}Members can import a copy of this sheet. Changes here appear on future imports.{% else %}Add your song sheet with either input method below.{% endif %}</p></div>
+    </div>
+<form method="post" class="song-form" id="song-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="song-identity-fields"><div class="field">{{ form.title.as_field_group }}</div><div class="field">{{ form.artist.as_field_group }}</div><div class="field">{{ form.original_key.as_field_group }}</div></div>
+    {% if is_preset_admin %}<div class="preset-publication"><label for="{{ form.is_published.id_for_label }}">{{ form.is_published }} <span><strong>Show in preset library</strong><small>Members can find and import this song.</small></span></label>{{ form.is_published.errors }}</div>{% endif %}
+    <details class="song-more-details" open><summary>Tempo and duration</summary><div class="song-metadata"><div class="field">{{ form.tempo_bpm.as_field_group }}</div><div class="field">{{ form.duration_seconds.as_field_group }}</div></div></details>
+    {% if is_preset_admin %}<details class="song-more-details" {% if form.year.errors or form.source_url.errors or form.chord_source_url.errors %}open{% endif %}><summary>Release year and reference links</summary><div class="preset-extra-fields"><div class="field">{{ form.year.as_field_group }}</div><div class="field">{{ form.source_url.as_field_group }}</div><div class="field">{{ form.chord_source_url.as_field_group }}</div></div></details>{% endif %}
+    <input type="hidden" name="sheet_input_mode" id="sheet-input-mode" value="{{ input_mode|default:'visual' }}">
+    <div class="sheet-input-methods" id="sheet-input-methods" role="group" aria-label="Song sheet input method" hidden>
+        <button type="button" class="sheet-method" data-sheet-mode="visual" aria-pressed="true"><strong>Lyrics + chords</strong><span>Paste lyrics, then place chords above the words.</span></button>
+        <button type="button" class="sheet-method" data-sheet-mode="ascii" aria-pressed="false"><strong>ASCII sheet</strong><span>Paste inline [C] markers or chord lines above lyrics.</span></button>
+    </div>
+    <div class="field source-field"><p class="sheet-mode-help"><strong>Paste the sheet as-is.</strong> Inline <code>[C]</code> chords work, and chord lines above lyrics convert automatically when you save. Section headings and six-string tabs also work.</p><pre class="ascii-example" aria-label="Example of chords above lyrics">C       G
+Morning road</pre>{{ form.content.as_field_group }}<p class="field-error" id="ascii-editor-error" role="alert"></p><span class="editor-count" id="ascii-editor-count"></span></div>
+    <section class="visual-song-editor" id="visual-song-editor" aria-labelledby="visual-editor-title" hidden>
+        <div class="sheet-editor-toolbar"><div><h2 id="visual-editor-title">Lyrics + chord placement</h2><p class="muted">Type lyrics below the chord lane. Click above a line to place a chord, then drag it to move.</p></div><div class="sheet-editor-status"><span class="editor-count" id="editor-count"></span><button class="button button-secondary" id="undo-song-edit" type="button" disabled>Undo</button></div></div>
+        <details class="paste-lyrics-panel" {% if not song or not song.content %}open{% endif %}><summary>Paste a full set of lyrics</summary><div class="paste-lyrics-body"><label for="paste-lyrics">Lyrics to place on the sheet</label><textarea id="paste-lyrics" rows="7" placeholder="Verse 1&#10;Your first line&#10;Your second line"></textarea><p class="muted">Using these lyrics replaces the current sheet. You can undo the replacement before saving.</p><button class="button button-secondary" id="use-pasted-lyrics" type="button">Use these lyrics as the sheet</button></div></details>
+        <div class="sheet-action-bar"><button type="button" class="button button-secondary" id="add-lyric-line">Add lyric line</button><button type="button" class="button button-secondary" id="add-tab-block">Insert tab</button><button type="button" class="button button-secondary" id="add-section-line">Add section</button></div>
+        <div class="sheet-canvas" id="song-blocks" aria-label="Editable song sheet"></div>
+        <div class="sheet-picker" id="chord-picker" hidden role="group" aria-label="Choose a chord"><div class="sheet-picker-heading"><strong>Chord at this position</strong><button type="button" class="picker-close" id="close-chord-picker" aria-label="Close chord picker">×</button></div><div class="chord-palette" id="chord-palette"></div><div class="custom-chord"><label for="custom-chord">Other chord</label><input id="custom-chord" type="text" maxlength="20" placeholder="F#m7" autocomplete="off"><button type="button" class="button button-secondary" id="use-custom-chord">Place</button></div></div>
+        <div class="sheet-insert-menu" id="sheet-insert-menu" hidden><button type="button" data-insert="lyric">Lyric line</button><button type="button" data-insert="tab">Six-string tab</button><button type="button" data-insert="section">Section heading</button></div>
+        {% if form.content.errors %}<div class="field-error">{{ form.content.errors }}</div>{% endif %}
+        <p id="chord-feedback" class="sr-only" role="status"></p><p id="editor-error" class="field-error" role="alert"></p>
+    </section>
+    <div class="form-actions sheet-save-bar"><a href="{% if is_preset_admin %}{% url 'songs:admin_presets' %}{% elif song %}{{ song.get_absolute_url }}{% else %}{% url 'songs:list' %}{% endif %}">Cancel</a><button class="button" type="submit">{% if is_preset_admin %}Save preset{% elif song %}Save changes{% else %}Save song{% endif %}</button></div>
+</form>
+</section>
 {% endblock %}
+{% block extra_js %}<script defer src="{% static 'songs/song-editor.js' %}?v=20261208-3"></script>{% endblock %}
