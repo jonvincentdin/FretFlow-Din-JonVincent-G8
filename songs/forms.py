@@ -19,7 +19,13 @@ class SongForm(forms.ModelForm):
         model = Song
         fields = ('title', 'artist', 'original_key', 'tempo_bpm', 'duration_seconds', 'content')
         labels = {'artist': 'Artist (optional)', 'tempo_bpm': 'Tempo (BPM)', 'duration_seconds': 'Duration (seconds)'}
-        widgets = {'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240}), 'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800})}
+        widgets = {'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240, 'placeholder': '100'}), 'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800, 'placeholder': '180'})}
+        help_texts = {'duration_seconds': '30–1800 seconds (typical song: 180–240s). Required to start auto-scroll.'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound and not self.instance.pk and self.initial.get('duration_seconds') is None:
+            self.initial['duration_seconds'] = 180
 
     def clean_content(self):
         content = self.cleaned_data['content']
@@ -65,9 +71,15 @@ class PresetSongForm(forms.ModelForm):
         }
         widgets = {
             'year': forms.NumberInput(attrs={'min': 1, 'max': 9999}),
-            'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240}),
-            'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800}),
+            'tempo_bpm': forms.NumberInput(attrs={'min': 40, 'max': 240, 'placeholder': '100'}),
+            'duration_seconds': forms.NumberInput(attrs={'min': 30, 'max': 1800, 'placeholder': '180'}),
         }
+        help_texts = {'duration_seconds': '30–1800 seconds (typical song: 180–240s). Required to start auto-scroll.'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound and not self.instance.pk and self.initial.get('duration_seconds') is None:
+            self.initial['duration_seconds'] = 180
 
     def clean_content(self):
         content = self.cleaned_data['content']

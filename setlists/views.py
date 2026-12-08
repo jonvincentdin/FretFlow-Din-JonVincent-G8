@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
@@ -198,6 +199,7 @@ def stage(request, pk):
         'chart_blocks': transpose_chart(song.content, offset, entry.capo_override or 0, request.user.preferred_accidentals),
         'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals), 'scroll_bpm': bpm,
         'diagrams': chord_diagrams_for(request.user),
+        'autoplay': request.GET.get('autoplay') == '1',
     })
 
 
@@ -212,7 +214,10 @@ def stage_navigate(request, pk):
     delta = -1 if direction == 'previous' else 1 if direction == 'next' else 0
     active.current_position = max(1, min(active.current_position + delta, setlist.entries.count()))
     active.save(update_fields=['current_position'])
-    return redirect('setlists:stage', pk=setlist.pk)
+    stage_url = reverse('setlists:stage', kwargs={'pk': setlist.pk})
+    if request.POST.get('autoplay') == '1':
+        return redirect(f'{stage_url}?autoplay=1')
+    return redirect(stage_url)
 
 
 @member_required

@@ -29,8 +29,12 @@ class CatalogSong:
         return CATALOG_CHARTS[self.slug][1]
 
     @property
+    def duration_seconds(self):
+        return CATALOG_CHARTS[self.slug][2]
+
+    @property
     def content(self):
-        sections = CATALOG_CHARTS[self.slug][2]
+        sections = CATALOG_CHARTS[self.slug][3]
         lines = ['Simplified guitar chords. Add your lyrics in Edit song.', '']
         for name, chords in sections:
             lines.extend((name, '  '.join(f'[{chord}]' for chord in chords), ''))
@@ -40,18 +44,18 @@ class CatalogSong:
 # Key roots match the Song model; minor tonality is shown by the chord names.
 # These are short practice patterns, not transcriptions of complete arrangements.
 CATALOG_CHARTS = {
-    'ed-sheeran-the-a-team': ('A', 85, (('Verse', ('A', 'E/G#', 'F#m', 'D')), ('Pre-Chorus', ('Bm', 'D', 'A', 'E/G#')), ('Chorus', ('F#m', 'D', 'A')))),
-    'ed-sheeran-thinking-out-loud': ('D', 79, (('Verse', ('D', 'D/F#', 'G', 'A')), ('Pre-Chorus', ('Em', 'A', 'D')), ('Chorus', ('G', 'A', 'D', 'D/F#')))),
-    'ed-sheeran-photograph': ('E', 108, (('Verse', ('E', 'C#m', 'B', 'A')), ('Pre-Chorus', ('C#m', 'A', 'E', 'B')), ('Chorus', ('E', 'B', 'C#m', 'A')))),
-    'ed-sheeran-castle-on-the-hill': ('D', 135, (('Verse', ('D', 'G', 'Bm', 'A')), ('Pre-Chorus', ('G', 'A', 'D')), ('Chorus', ('D', 'G', 'Bm', 'A')))),
-    'ed-sheeran-shape-of-you': ('C#', 96, (('Verse', ('C#m', 'F#m', 'A', 'B')), ('Pre-Chorus', ('C#m', 'F#m', 'A', 'B')), ('Chorus', ('C#m', 'F#m', 'A', 'B')))),
-    'ed-sheeran-perfect': ('Ab', 97, (('Verse', ('Ab', 'Fm', 'Db', 'Eb')), ('Pre-Chorus', ('Ab', 'Fm', 'Db', 'Eb')), ('Chorus', ('Fm', 'Db', 'Ab', 'Eb')))),
-    'radiohead-creep': ('G', 92, (('Verse', ('G', 'B', 'C', 'Cm')), ('Chorus', ('G', 'B', 'C', 'Cm')))),
-    'radiohead-high-and-dry': ('E', 88, (('Verse', ('F#m', 'Asus2', 'E', 'Esus4')), ('Chorus', ('F#m', 'Asus2', 'E')))),
-    'radiohead-fake-plastic-trees': ('A', 74, (('Verse', ('A', 'Asus4', 'D', 'E')), ('Chorus', ('Bm', 'A', 'Bm', 'A')))),
-    'radiohead-paranoid-android': ('G', 82, (('Opening', ('Cm', 'Eb', 'F', 'Eb')), ('Verse', ('Gm', 'Bb', 'Cm', 'Eb')), ('Louder section', ('Gm', 'Dm', 'E')))),
-    'radiohead-karma-police': ('A', 75, (('Verse', ('Am', 'D/F#', 'Em', 'G')), ('Chorus', ('C', 'D', 'G', 'F#7')), ('Outro', ('Bm', 'D', 'G', 'E7')))),
-    'radiohead-no-surprises': ('F', 76, (('Verse', ('F', 'Bb', 'Gm', 'C')), ('Chorus', ('Gm', 'C', 'Gm', 'C')), ('Outro', ('F', 'Bbm', 'F')))),
+    'ed-sheeran-the-a-team': ('A', 85, 258, (('Verse', ('A', 'E/G#', 'F#m', 'D')), ('Pre-Chorus', ('Bm', 'D', 'A', 'E/G#')), ('Chorus', ('F#m', 'D', 'A')))),
+    'ed-sheeran-thinking-out-loud': ('D', 79, 281, (('Verse', ('D', 'D/F#', 'G', 'A')), ('Pre-Chorus', ('Em', 'A', 'D')), ('Chorus', ('G', 'A', 'D', 'D/F#')))),
+    'ed-sheeran-photograph': ('E', 108, 259, (('Verse', ('E', 'C#m', 'B', 'A')), ('Pre-Chorus', ('C#m', 'A', 'E', 'B')), ('Chorus', ('E', 'B', 'C#m', 'A')))),
+    'ed-sheeran-castle-on-the-hill': ('D', 135, 261, (('Verse', ('D', 'G', 'Bm', 'A')), ('Pre-Chorus', ('G', 'A', 'D')), ('Chorus', ('D', 'G', 'Bm', 'A')))),
+    'ed-sheeran-shape-of-you': ('C#', 96, 234, (('Verse', ('C#m', 'F#m', 'A', 'B')), ('Pre-Chorus', ('C#m', 'F#m', 'A', 'B')), ('Chorus', ('C#m', 'F#m', 'A', 'B')))),
+    'ed-sheeran-perfect': ('Ab', 97, 263, (('Verse', ('Ab', 'Fm', 'Db', 'Eb')), ('Pre-Chorus', ('Ab', 'Fm', 'Db', 'Eb')), ('Chorus', ('Fm', 'Db', 'Ab', 'Eb')))),
+    'radiohead-creep': ('G', 92, 239, (('Verse', ('G', 'B', 'C', 'Cm')), ('Chorus', ('G', 'B', 'C', 'Cm')))),
+    'radiohead-high-and-dry': ('E', 88, 257, (('Verse', ('F#m', 'Asus2', 'E', 'Esus4')), ('Chorus', ('F#m', 'Asus2', 'E')))),
+    'radiohead-fake-plastic-trees': ('A', 74, 291, (('Verse', ('A', 'Asus4', 'D', 'E')), ('Chorus', ('Bm', 'A', 'Bm', 'A')))),
+    'radiohead-paranoid-android': ('G', 82, 384, (('Opening', ('Cm', 'Eb', 'F', 'Eb')), ('Verse', ('Gm', 'Bb', 'Cm', 'Eb')), ('Louder section', ('Gm', 'Dm', 'E')))),
+    'radiohead-karma-police': ('A', 75, 264, (('Verse', ('Am', 'D/F#', 'Em', 'G')), ('Chorus', ('C', 'D', 'G', 'F#7')), ('Outro', ('Bm', 'D', 'G', 'E7')))),
+    'radiohead-no-surprises': ('F', 76, 229, (('Verse', ('F', 'Bb', 'Gm', 'C')), ('Chorus', ('Gm', 'C', 'Gm', 'C')), ('Outro', ('F', 'Bbm', 'F')))),
 }
 
 

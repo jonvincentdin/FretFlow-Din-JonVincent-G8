@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ song.title }} · Stage View · FretFlow</title>
+    <link rel="icon" type="image/png" href="{% static 'assets/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'root.css' %}">
+    <link rel="stylesheet" href="{% static 'setlists/stage.css' %}?v=20261208-3">
+</head>
+<body>
+<a class="skip-link" href="#chart-sheet">Skip to chart</a>
+<header class="stage-header">
+    <div class="stage-header-inner">
+        <div class="stage-title-group">
+            <p class="stage-eyebrow"><img src="{% static 'assets/logo.png' %}" width="18" height="18" alt=""><span>Song Stage View</span></p>
+            <h1>{{ song.title }}</h1>
+            <div class="stage-meta">
+                <span class="stage-meta-artist">{{ song.artist|default:'No artist' }}</span>
+                <span class="stage-meta-pill">Key {{ sounding_key }}</span>
+                <span class="stage-meta-pill">Capo {{ capo }}</span>
+                <span class="stage-meta-pill">{{ scroll_bpm }} BPM</span>
+            </div>
+        </div>
+        <a class="stage-exit" href="{% url 'songs:detail' song.pk %}{% if offset or capo %}?shift={{ offset }}&amp;capo={{ capo }}{% endif %}">Exit Stage View</a>
+    </div>
+</header>
+<main>
+    <div class="stage-toolbar">
+        <div class="scroll-controls" data-duration="{{ song.duration_seconds|default:'' }}" data-base-bpm="{{ scroll_bpm }}">
+            <div class="scroll-speed-control">
+                <label for="scroll-speed">Speed</label>
+                <input id="scroll-speed" class="scroll-speed" type="range" min="40" max="240" step="1" value="{{ scroll_bpm }}" aria-valuetext="{{ scroll_bpm }} beats per minute">
+                <output class="scroll-speed-value" for="scroll-speed">{{ scroll_bpm }} BPM</output>
+            </div>
+            <button class="scroll-toggle" type="button" {% if not song.duration_seconds %}disabled{% endif %}>Start auto-scroll</button>
+            <span class="scroll-status" aria-live="polite"></span>
+        </div>
+    </div>
+    {% if not song.duration_seconds %}<p class="scroll-duration-note"><span>Add a duration (30–1800 seconds) to this song to use auto-scroll.</span> <a href="{% url 'songs:edit' song.pk %}">Edit song</a></p>{% endif %}
+    <div class="stage-chart" id="chart-sheet" role="region" aria-label="Stage song chart">
+        {% for block in chart_blocks %}
+            {% if block.kind == 'chords' %}
+                <div class="stage-line stage-chords">{% for part in block.parts %}<span class="stage-part"><span class="stage-chord">{% if part.chord %}<button type="button" class="chord-button" data-chord="{{ part.chord }}" aria-label="Show {{ part.chord }} diagram">{{ part.chord }}</button>{% endif %}</span><span class="stage-lyric">{{ part.lyric }}</span></span>{% endfor %}</div>
+            {% elif block.kind == 'tab' %}
+                <pre class="stage-tab"><code>{{ block.text }}</code></pre>
+            {% elif block.kind == 'blank' %}
+                <div class="stage-blank"></div>
+            {% else %}
+                <div class="stage-line stage-text">{{ block.text }}</div>
+            {% endif %}
+            {% if block.warning %}<p class="stage-warning">Check chord or tab in original song.</p>{% endif %}
+        {% endfor %}
+    </div>
+</main>
+<div id="diagram-viewer" class="diagram-viewer" hidden role="dialog" aria-label="Chord diagram">
+    <button type="button" class="diagram-close" aria-label="Close diagram">×</button>
+    <h2 class="diagram-title"></h2>
+    <div class="diagram-art"></div>
+    <p class="diagram-status"></p>
+</div>
+{{ diagrams|json_script:'chord-diagram-data' }}
+<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-9"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@ urlpatterns = [
     path('diagrams/', views.diagram_list, name='diagrams'),
     path('diagrams/<int:pk>/delete/', views.diagram_delete, name='diagram_delete'),
     path('<int:pk>/', views.song_detail, name='detail'),
+    path('<int:pk>/stage/', views.song_stage, name='stage'),
     path('<int:pk>/edit/', views.song_edit, name='edit'),
     path('<int:pk>/delete/', views.song_delete, name='delete'),
 ]

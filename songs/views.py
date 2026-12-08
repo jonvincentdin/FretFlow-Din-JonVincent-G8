@@ -12,13 +12,38 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import ChordDiagramForm, PresetSongForm, SongForm
 from .models import ChordDiagram, PresetSong, Song
-from .music import capo_suggestions, transpose_chart
+from .music import capo_suggestions, shift_note, transpose_chart
 
 SYSTEM_DIAGRAMS = {
+    # Open majors & minors
     'C': [-1, 3, 2, 0, 1, 0], 'A': [-1, 0, 2, 2, 2, 0],
     'G': [3, 2, 0, 0, 0, 3], 'E': [0, 2, 2, 1, 0, 0],
     'D': [-1, -1, 0, 2, 3, 2], 'Am': [-1, 0, 2, 2, 1, 0],
     'Em': [0, 2, 2, 0, 0, 0], 'Dm': [-1, -1, 0, 2, 3, 1],
+    # Common barre majors & minors
+    'F': [1, 3, 3, 2, 1, 1], 'B': [-1, 2, 4, 4, 4, 2],
+    'Bb': [-1, 1, 3, 3, 3, 1], 'Bm': [-1, 2, 4, 4, 3, 2],
+    'Cm': [-1, 3, 5, 5, 4, 3], 'C#m': [-1, 4, 6, 6, 5, 4],
+    'F#': [2, 4, 4, 3, 2, 2], 'F#m': [2, 4, 4, 2, 2, 2],
+    'Fm': [1, 3, 3, 1, 1, 1], 'Gm': [3, 5, 5, 3, 3, 3],
+    'Bbm': [-1, 1, 3, 3, 2, 1], 'Ab': [4, 6, 6, 5, 4, 4],
+    'Db': [-1, 4, 6, 6, 6, 4], 'Eb': [-1, 6, 8, 8, 8, 6],
+    # Dominant 7th, Major 7th & Minor 7th
+    'C7': [-1, 3, 2, 3, 1, 0], 'D7': [-1, -1, 0, 2, 1, 2],
+    'E7': [0, 2, 0, 1, 0, 0], 'G7': [3, 2, 0, 0, 0, 1],
+    'A7': [-1, 0, 2, 0, 2, 0], 'B7': [-1, 2, 1, 2, 0, 2],
+    'F#7': [2, 4, 2, 3, 2, 2],
+    'Cmaj7': [-1, 3, 2, 0, 0, 0], 'Fmaj7': [-1, -1, 3, 2, 1, 0],
+    'Gmaj7': [3, 2, 0, 0, 0, 2], 'Amaj7': [-1, 0, 2, 1, 2, 0],
+    'Dmaj7': [-1, -1, 0, 2, 2, 2],
+    'Am7': [-1, 0, 2, 0, 1, 0], 'Dm7': [-1, -1, 0, 2, 1, 1],
+    'Em7': [0, 2, 2, 0, 3, 0],
+    # Suspended, Add9 & Slash chords
+    'Asus2': [-1, 0, 2, 2, 0, 0], 'Asus4': [-1, 0, 2, 2, 3, 0],
+    'Dsus2': [-1, -1, 0, 2, 3, 0], 'Dsus4': [-1, -1, 0, 2, 3, 3],
+    'Esus4': [0, 2, 2, 2, 0, 0], 'Cadd9': [-1, 3, 2, 0, 3, 3],
+    'D/F#': [2, 0, 0, 2, 3, 2], 'E/G#': [4, 2, 2, 1, 0, 0],
+    'G/B': [-1, 2, 0, 0, 3, 3], 'C/G': [3, 3, 2, 0, 1, 0],
 }
 
 SYSTEM_FINGERS = {
@@ -26,7 +51,46 @@ SYSTEM_FINGERS = {
     'G': [2, 1, 0, 0, 0, 3], 'E': [0, 2, 3, 1, 0, 0],
     'D': [0, 0, 0, 1, 3, 2], 'Am': [0, 0, 2, 3, 1, 0],
     'Em': [0, 2, 3, 0, 0, 0], 'Dm': [0, 0, 0, 2, 3, 1],
+    'F': [1, 3, 4, 2, 1, 1], 'B': [0, 1, 2, 3, 4, 1],
+    'Bb': [0, 1, 2, 3, 4, 1], 'Bm': [0, 1, 3, 4, 2, 1],
+    'Cm': [0, 1, 3, 4, 2, 1], 'C#m': [0, 1, 3, 4, 2, 1],
+    'F#': [1, 3, 4, 2, 1, 1], 'F#m': [1, 3, 4, 1, 1, 1],
+    'Fm': [1, 3, 4, 1, 1, 1], 'Gm': [1, 3, 4, 1, 1, 1],
+    'Bbm': [0, 1, 3, 4, 2, 1], 'Ab': [1, 3, 4, 2, 1, 1],
+    'Db': [0, 1, 2, 3, 4, 1], 'Eb': [0, 1, 2, 3, 4, 1],
+    'C7': [0, 3, 2, 4, 1, 0], 'D7': [0, 0, 0, 2, 1, 3],
+    'E7': [0, 2, 0, 1, 0, 0], 'G7': [3, 2, 0, 0, 0, 1],
+    'A7': [0, 0, 2, 0, 3, 0], 'B7': [0, 2, 1, 3, 0, 4],
+    'F#7': [1, 3, 1, 2, 1, 1],
+    'Cmaj7': [0, 3, 2, 0, 0, 0], 'Fmaj7': [0, 0, 3, 2, 1, 0],
+    'Gmaj7': [3, 2, 0, 0, 0, 1], 'Amaj7': [0, 0, 2, 1, 3, 0],
+    'Dmaj7': [0, 0, 0, 1, 2, 3],
+    'Am7': [0, 0, 2, 0, 1, 0], 'Dm7': [0, 0, 0, 2, 1, 1],
+    'Em7': [0, 1, 2, 0, 3, 0],
+    'Asus2': [0, 0, 1, 2, 0, 0], 'Asus4': [0, 0, 1, 2, 3, 0],
+    'Dsus2': [0, 0, 0, 1, 3, 0], 'Dsus4': [0, 0, 0, 1, 2, 3],
+    'Esus4': [0, 1, 2, 3, 0, 0], 'Cadd9': [0, 2, 1, 0, 3, 4],
+    'D/F#': [1, 0, 0, 2, 4, 3], 'E/G#': [4, 2, 3, 1, 0, 0],
+    'G/B': [0, 1, 0, 0, 3, 4], 'C/G': [3, 4, 2, 0, 1, 0],
 }
+
+SYSTEM_BARRES = {
+    'F': (1, 1, 6), 'B': (2, 2, 6), 'Bb': (1, 2, 6), 'Bm': (2, 2, 6),
+    'Cm': (3, 2, 6), 'C#m': (4, 2, 6), 'F#': (2, 1, 6), 'F#m': (2, 1, 6),
+    'Fm': (1, 1, 6), 'Gm': (3, 1, 6), 'Bbm': (1, 2, 6), 'Ab': (4, 1, 6),
+    'Db': (4, 2, 6), 'Eb': (6, 2, 6), 'F#7': (2, 1, 6), 'Dm7': (1, 5, 6),
+}
+
+
+def _system_diagram_entry(chord):
+    entry = {
+        'name': 'Standard',
+        'strings': SYSTEM_DIAGRAMS[chord],
+        'fingers': SYSTEM_FINGERS[chord],
+    }
+    if chord in SYSTEM_BARRES:
+        entry['barre_fret'], entry['barre_from'], entry['barre_to'] = SYSTEM_BARRES[chord]
+    return entry
 
 
 def chord_diagrams_for(owner):
@@ -34,10 +98,7 @@ def chord_diagrams_for(owner):
         'id', 'chord', 'name', 'strings', 'fingers',
         'barre_fret', 'barre_from', 'barre_to',
     ))
-    diagrams = {
-        name: [{'name': 'Standard', 'strings': strings, 'fingers': SYSTEM_FINGERS[name]}]
-        for name, strings in SYSTEM_DIAGRAMS.items()
-    }
+    diagrams = {name: [_system_diagram_entry(name)] for name in SYSTEM_DIAGRAMS}
     for diagram in custom:
         diagrams.setdefault(diagram.pop('chord'), []).append(diagram)
     return diagrams
@@ -201,15 +262,38 @@ def song_detail(request, pk):
     offset = _bounded_integer(request.GET.get('shift'), -11, 11, 0)
     capo = _bounded_integer(request.GET.get('capo'), 0, 12, 0)
     suggestions = capo_suggestions(song.content, offset, request.user.preferred_accidentals)
-    capo_options = sorted({0, capo, *(item['fret'] for item in suggestions)})
+    highlighted_frets = [item['fret'] for item in suggestions if item['fret'] != 0]
+    other_frets = [fret for fret in range(1, 13) if fret not in highlighted_frets]
     diagrams = chord_diagrams_for(request.user)
     return render(request, 'songs/song_detail.html', {
         'song': song, 'chart_blocks': transpose_chart(song.content, offset, capo, request.user.preferred_accidentals),
         'offset': offset,
         'shift_label': 'Original' if offset == 0 else f'{offset:+d} semitone{"s" if abs(offset) != 1 else ""}',
-        'capo': capo, 'capo_options': capo_options,
+        'capo': capo, 'capo_options': range(13),
+        'highlighted_capo_frets': highlighted_frets, 'other_capo_frets': other_frets,
+        'scroll_bpm': song.tempo_bpm or request.user.default_bpm,
         'diagrams': diagrams,
         'catalog_entry': catalog_entry,
+    })
+
+
+@member_required
+@require_http_methods(['GET'])
+def song_stage(request, pk):
+    song = get_object_or_404(Song, owner=request.user, pk=pk)
+    if not song.content:
+        messages.error(request, 'Add a chart before playing this song in Stage View.')
+        return redirect(song)
+    offset = _bounded_integer(request.GET.get('shift'), -11, 11, 0)
+    capo = _bounded_integer(request.GET.get('capo'), 0, 12, 0)
+    return render(request, 'songs/song_stage.html', {
+        'song': song,
+        'offset': offset,
+        'capo': capo,
+        'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals),
+        'chart_blocks': transpose_chart(song.content, offset, capo, request.user.preferred_accidentals),
+        'scroll_bpm': song.tempo_bpm or request.user.default_bpm,
+        'diagrams': chord_diagrams_for(request.user),
     })
 
 
@@ -267,9 +351,8 @@ def diagram_list(request):
                 return redirect('songs:diagrams')
     diagrams = list(ChordDiagram.objects.filter(owner=request.user).order_by('chord', 'name'))
     presets = [
-        {'chord': chord, 'name': 'Open shape', 'strings': strings,
-         'fingers': SYSTEM_FINGERS[chord]}
-        for chord, strings in SYSTEM_DIAGRAMS.items()
+        {'chord': chord, **_system_diagram_entry(chord), 'name': 'Barre shape' if chord in SYSTEM_BARRES else 'Open shape'}
+        for chord in SYSTEM_DIAGRAMS
     ]
     saved = [
         {'chord': item.chord, 'name': item.name, 'strings': item.strings,
