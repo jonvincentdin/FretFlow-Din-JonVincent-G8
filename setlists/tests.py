@@ -105,14 +105,35 @@ class SetlistTests(TestCase):
         self.assertContains(self.client.get(reverse('setlists:stage', args=[self.setlist.pk])), 'First song')
         self.assertEqual(StageSession.objects.filter(owner=self.member, status='active').count(), 1)
 
-    def test_stage_auto_scroll_does_not_require_song_duration(self):
+    def test_stage_auto_scroll_requires_song_duration(self):
         self.add(self.song3)
         self.client.post(reverse('setlists:stage_start', args=[self.setlist.pk]))
         stage = self.client.get(reverse('setlists:stage', args=[self.setlist.pk]))
-        self.assertContains(stage, '<button class="scroll-toggle" type="button">Start auto-scroll</button>', html=True)
-        self.assertContains(stage, 'class="scroll-speed" type="range"')
-        self.assertNotContains(stage, 'Add a duration to this song to use auto-scroll.')
-        self.assertNotContains(stage, 'Scroll BPM')
+        self.assertContains(stage, '<button class="scroll-toggle" type="button" disabled>Start auto-scroll</button>', html=True)
+        self.assertContains(stage, 'class="scroll-speed" type="range" min="40" max="240"')
+        self.assertContains(stage, 'Add a duration (30–1800 seconds) to this song to use auto-scroll.')
+        self.song3.duration_seconds = 150
+        self.song3.save(update_fields=['duration_seconds'])
+        stage_with_duration = self.client.get(reverse('setlists:stage', args=[self.setlist.pk]))
+        self.assertContains(stage_with_duration, '<button class="scroll-toggle" type="button">Start auto-scroll</button>', html=True)
+        self.assertContains(stage_with_duration, 'data-duration="150"')
+
+    def test_stage_auto_advance_sets_has_next_and_preserves_autoplay(self):
+        self.add(self.song1)
+        self.add(self.song2)
+        self.client.post(reverse('setlists:stage_start', args=[self.setlist.pk]))
+        stage_url = reverse('setlists:stage', args=[self.setlist.pk])
+        first = self.client.get(stage_url)
+        self.assertContains(first, 'data-has-next="true"')
+        self.assertContains(first, 'data-autoplay="false"')
+        self.assertContains(first, 'class="stage-next-form"')
+        nav = reverse('setlists:stage_navigate', args=[self.setlist.pk])
+        response = self.client.post(nav, {'direction': 'next', 'autoplay': '1'})
+        self.assertRedirects(response, f'{stage_url}?autoplay=1')
+        second = self.client.get(f'{stage_url}?autoplay=1')
+        self.assertContains(second, 'Second song')
+        self.assertContains(second, 'data-has-next="false"')
+        self.assertContains(second, 'data-autoplay="true"')
 
     def test_stage_session_ends_on_exit_or_logout(self):
         self.add(self.song1)

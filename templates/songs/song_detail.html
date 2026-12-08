@@ -6,21 +6,25 @@
         <header class="song-reader-header">
             <div class="song-reader-heading">
                 <div><h1 id="song-title">{{ song.title }}</h1>{% if song.artist %}<p class="song-artist muted">{{ song.artist }}</p>{% endif %}</div>
-                <a class="button button-secondary" href="{% url 'songs:edit' song.pk %}">{% if song.content %}Edit song{% else %}Add chart{% endif %}</a>
+                <div class="song-heading-actions">
+                    {% if song.content %}<a class="button" href="{% url 'songs:stage' song.pk %}{% if offset or capo %}?shift={{ offset }}&amp;capo={{ capo }}{% endif %}">Play song</a>{% endif %}
+                    <a class="button button-secondary" href="{% url 'songs:edit' song.pk %}">{% if song.content %}Edit song{% else %}Add chart{% endif %}</a>
+                </div>
             </div>
             {% if song.content %}
             <form class="chart-controls" method="get" aria-label="Chart controls">
                 <div class="reader-meta"><span>Tuning:</span><strong>E A D G B E</strong></div>
                 <div class="reader-meta"><span>Key:</span><strong>{{ song.original_key }}</strong></div>
-                <label class="reader-capo">Capo: <select name="capo">{% for fret in capo_options %}<option value="{{ fret }}" {% if fret == capo %}selected{% endif %}>{% if fret == 0 %}No Fret{% else %}Fret {{ fret }}{% endif %}</option>{% endfor %}</select></label>
+                <label class="reader-capo">Capo: <select name="capo"><option value="0" {% if capo == 0 %}selected{% endif %}>No Fret</option><optgroup label="Open chord shapes">{% for fret in highlighted_capo_frets %}<option value="{{ fret }}" {% if fret == capo %}selected{% endif %}>Fret {{ fret }}</option>{% endfor %}</optgroup><optgroup label="More frets">{% for fret in other_capo_frets %}<option value="{{ fret }}" {% if fret == capo %}selected{% endif %}>Fret {{ fret }}</option>{% endfor %}</optgroup></select></label>
                 <div class="reader-transpose"><label for="transpose-shift">Transpose</label><input id="transpose-shift" name="shift" type="range" min="-11" max="11" step="1" value="{{ offset }}"><output class="transpose-value" for="transpose-shift">{{ shift_label }}</output></div>
                 <noscript><button class="button button-secondary" type="submit">Update chart</button></noscript>
             </form>
             <div class="reader-chart-tools">
-                <div class="scroll-controls">
-                    <div class="scroll-speed-control"><label for="scroll-speed">Speed</label><input id="scroll-speed" class="scroll-speed" type="range" min="0.5" max="2" step="0.1" value="1" aria-valuetext="1.0 times"><output class="scroll-speed-value" for="scroll-speed">1.0×</output></div>
-                    <button class="button button-secondary scroll-toggle" type="button">Start auto-scroll</button>
+                <div class="scroll-controls" data-duration="{{ song.duration_seconds|default:'' }}" data-base-bpm="{{ scroll_bpm }}">
+                    <div class="scroll-speed-control"><label for="scroll-speed">Speed</label><input id="scroll-speed" class="scroll-speed" type="range" min="40" max="240" step="1" value="{{ scroll_bpm }}" aria-valuetext="{{ scroll_bpm }} beats per minute"><output class="scroll-speed-value" for="scroll-speed">{{ scroll_bpm }} BPM</output></div>
+                    <button class="button button-secondary scroll-toggle" type="button" {% if not song.duration_seconds %}disabled{% endif %}>Start auto-scroll</button>
                 </div>
+                <p class="scroll-duration-note muted">{% if song.duration_seconds %}Paced over {{ song.duration_seconds }} seconds.{% else %}Add a duration (30–1800 seconds) to enable auto-scroll. <a href="{% url 'songs:edit' song.pk %}">Edit song</a>{% endif %}</p>
                 <span class="muted chart-hint">Select a chord to see its fretboard shape.</span>
             </div>
             {% endif %}
@@ -51,4 +55,4 @@
     </details>{% endif %}
     <div class="song-footer"><span class="muted">Last edited {{ song.updated_at|date:'M j, Y' }}</span><a class="danger-link" href="{% url 'songs:delete' song.pk %}">Delete song</a></div>
 {% endblock %}
-{% block extra_js %}{% load static %}<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-7"></script>{% endblock %}
+{% block extra_js %}{% load static %}<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-9"></script>{% endblock %}

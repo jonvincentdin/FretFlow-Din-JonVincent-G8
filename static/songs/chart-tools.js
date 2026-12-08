@@ -93,45 +93,104 @@
   const button = controls.querySelector('.scroll-toggle');
   const speedInput = controls.querySelector('.scroll-speed');
   const speedValue = controls.querySelector('.scroll-speed-value');
+  const statusEl = controls.querySelector('.scroll-status');
+  const baseBpm = Number(controls.dataset.baseBpm) || 100;
+  const duration = Number(controls.dataset.duration) || 0;
+  const hasNext = controls.dataset.hasNext === 'true';
+  const autoplay = controls.dataset.autoplay === 'true';
+  const nextForm = document.querySelector('.stage-next-form');
   const speed = () => Number(speedInput.value);
   speedInput.addEventListener('input', () => {
-    const formatted = speed().toFixed(1);
-    speedValue.textContent = `${formatted}×`;
-    speedInput.setAttribute('aria-valuetext', `${formatted} times`);
+    speedValue.textContent = `${speed()} BPM`;
+    speedInput.setAttribute('aria-valuetext', `${speed()} beats per minute`);
   });
-  const pixelsPerSecond = 48;
-  let frame = null, previous = null, target = 0, scrollPosition = 0;
+  let frame = null, previous = null, target = 0, scrollPosition = 0, baseRate = null;
+  let advanceTimer = null, countdownInterval = null;
+  function cancelAdvance() {
+    if (advanceTimer !== null) { clearTimeout(advanceTimer); advanceTimer = null; }
+    if (countdownInterval !== null) { clearInterval(countdownInterval); countdownInterval = null; }
+    if (statusEl) statusEl.textContent = '';
+  }
+  function scheduleNextSong() {
+    if (!hasNext || !nextForm) return;
+    cancelAdvance();
+    let remaining = 3;
+    button.textContent = 'Cancel next song';
+    if (statusEl) statusEl.textContent = `Next song in ${remaining}s…`;
+    countdownInterval = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0 && statusEl) statusEl.textContent = `Next song in ${remaining}s…`;
+    }, 1000);
+    advanceTimer = setTimeout(() => {
+      cancelAdvance();
+      const autoplayField = nextForm.querySelector('[name="autoplay"]');
+      if (autoplayField) autoplayField.value = '1';
+      if (typeof nextForm.requestSubmit === 'function') nextForm.requestSubmit();
+      else nextForm.submit();
+    }, 3000);
+  }
   function pause(completed = false) {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     previous = null;
+    if (completed) baseRate = null;
+    if (statusEl) statusEl.textContent = '';
     button.textContent = completed ? 'Start auto-scroll' : 'Resume auto-scroll';
   }
   function tick(now) {
     if (previous !== null) {
+      if (Math.abs(window.scrollY - scrollPosition) > 12) { pause(); return; }
       const elapsed = Math.min(100, now - previous);
-      scrollPosition = Math.min(target, scrollPosition + elapsed * pixelsPerSecond * speed() / 1000);
-      window.scrollTo(0, scrollPosition);
+      scrollPosition = Math.min(target, scrollPosition + elapsed * baseRate * speed() / baseBpm / 1000);
+      window.scrollTo({top: scrollPosition, behavior: 'instant'});
     }
     previous = now;
-    if (window.scrollY >= target - 1) { pause(true); return; }
+    if (window.scrollY >= target - 1) {
+      pause(true);
+      if (hasNext && nextForm) scheduleNextSong();
+      return;
+    }
     frame = requestAnimationFrame(tick);
   }
-  button.addEventListener('click', () => {
-    if (frame !== null) { pause(); return; }
-    if (!Number.isFinite(speed()) || speed() < 0.5 || speed() > 2) return;
+  function startAutoScroll() {
+    if (!Number.isFinite(duration) || duration < 30 || duration > 1800) return;
+    if (!Number.isFinite(speed()) || speed() < 40 || speed() > 240) return;
     const chartEnd = chart.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 24;
     const pageEnd = document.documentElement.scrollHeight - window.innerHeight;
     target = Math.max(0, Math.min(chartEnd, pageEnd));
-    if (target <= window.scrollY) { button.textContent = 'Chart end reached'; return; }
+    if (target > 0 && window.scrollY >= target - 1) {
+      window.scrollTo({top: 0, behavior: 'instant'});
+      baseRate = null;
+    }
+    if (target <= window.scrollY) {
+      if (hasNext && nextForm) scheduleNextSong();
+      else button.textContent = 'Chart end reached';
+      return;
+    }
+    if (baseRate === null) baseRate = (target - window.scrollY) / duration;
     scrollPosition = window.scrollY;
     button.textContent = 'Pause auto-scroll';
+    if (statusEl) statusEl.textContent = 'Scrolling…';
     frame = requestAnimationFrame(tick);
+  }
+  button.addEventListener('click', () => {
+    if (advanceTimer !== null) { cancelAdvance(); button.textContent = 'Start auto-scroll'; return; }
+    if (frame !== null) { pause(); return; }
+    startAutoScroll();
   });
   ['wheel', 'touchstart'].forEach(type => window.addEventListener(type, event => {
-    if (frame !== null && !controls.contains(event.target)) pause();
+    if (!controls.contains(event.target)) {
+      if (advanceTimer !== null) { cancelAdvance(); button.textContent = 'Start auto-scroll'; }
+      if (frame !== null) pause();
+    }
   }, {passive: true}));
   window.addEventListener('keydown', event => {
-    if (frame !== null && event.target !== speedInput && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) pause();
+    if (event.target !== speedInput && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+      if (advanceTimer !== null) { cancelAdvance(); button.textContent = 'Start auto-scroll'; }
+      if (frame !== null) pause();
+    }
   });
+  if (autoplay && !button.disabled && Number.isFinite(duration) && duration >= 30 && duration <= 1800) {
+    startAutoScroll();
+  }
 })();
