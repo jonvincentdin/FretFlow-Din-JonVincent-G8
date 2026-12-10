@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from setlists.models import StageSession
 
-from .forms import LoginForm, ProfileForm, RegistrationForm
+from .forms import AccountRoleForm, LoginForm, ProfileForm, RegistrationForm
 from .models import User
 
 
@@ -100,13 +100,33 @@ def admin_accounts(request):
 
 
 @login_required
-@require_http_methods(['GET'])
+@require_http_methods(['GET', 'POST'])
 def admin_account_detail(request, pk):
     if not request.user.is_staff:
         raise PermissionDenied
     account = get_object_or_404(User, pk=pk)
+    can_change_role = account.pk != request.user.pk and not account.is_superuser
+    role_notice = ''
+    role_form = None
+    if account.pk == request.user.pk:
+        role_notice = 'You cannot change your own role.'
+    elif account.is_superuser:
+        role_notice = 'Superuser access cannot be changed here.'
+    else:
+        role_form = AccountRoleForm(request.POST if request.method == 'POST' else None, account=account)
+        if request.method == 'POST' and role_form.is_valid():
+            was_admin = account.is_staff
+            role_form.save()
+            role_name = 'Admin' if account.is_staff else 'Member'
+            if was_admin != account.is_staff:
+                messages.success(request, f'{account.username} is now a {role_name}.')
+            else:
+                messages.info(request, f'{account.username} remains a {role_name}.')
+            return redirect('accounts:admin_account_detail', pk=account.pk)
     return render(request, 'accounts/admin_account_detail.html', {
         'account': account, 'song_count': account.songs.count(),
+        'role_form': role_form, 'can_change_role': can_change_role,
+        'role_notice': role_notice,
     })
 
 

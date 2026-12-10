@@ -7,20 +7,20 @@
     <title>{{ entry.song.title }} · Stage View · FretFlow</title>
     <link rel="icon" type="image/png" href="{% static 'assets/logo.png' %}">
     <link rel="stylesheet" href="{% static 'root.css' %}">
-    <link rel="stylesheet" href="{% static 'setlists/stage.css' %}?v=20261208-3">
+    <link rel="stylesheet" href="{% static 'setlists/stage.css' %}?v=20261210-1">
 </head>
 <body>
 <a class="skip-link" href="#chart-sheet">Skip to chart</a>
 <header class="stage-header">
     <div class="stage-header-inner">
         <div class="stage-title-group">
-            <p class="stage-eyebrow"><img src="{% static 'assets/logo.png' %}" width="18" height="18" alt=""><span>{{ setlist.name }} · {{ position }} of {{ total }}</span></p>
-            <h1>{{ entry.song.title }}</h1>
+            <p class="stage-eyebrow"><img src="{% static 'assets/logo.png' %}" width="18" height="18" alt=""><span>{{ setlist.name }} · <span class="stage-position">{{ position }}</span> of {{ total }}</span></p>
+            <h1 class="stage-song-title">{{ entry.song.title }}</h1>
             <div class="stage-meta">
                 <span class="stage-meta-artist">{{ entry.song.artist|default:'No artist' }}</span>
-                <span class="stage-meta-pill">Key {{ sounding_key }}</span>
-                <span class="stage-meta-pill">Capo {{ entry.capo_override|default_if_none:0 }}</span>
-                <span class="stage-meta-pill">{{ scroll_bpm }} BPM</span>
+                <span class="stage-meta-pill stage-meta-key">Key {{ sounding_key }}</span>
+                <span class="stage-meta-pill stage-meta-capo">Capo {{ entry.capo_override|default_if_none:0 }}</span>
+                <span class="stage-meta-pill stage-meta-bpm">{{ scroll_bpm }} BPM</span>
             </div>
         </div>
         <form method="post" action="{% url 'setlists:stage_end' setlist.pk %}">{% csrf_token %}<button class="stage-exit" type="submit">Exit Stage View</button></form>
@@ -28,7 +28,7 @@
 </header>
 <main>
     <div class="stage-toolbar">
-        <div class="scroll-controls" data-duration="{{ entry.song.duration_seconds|default:'' }}" data-base-bpm="{{ scroll_bpm }}" data-has-next="{% if position < total %}true{% else %}false{% endif %}" data-autoplay="{% if autoplay %}true{% else %}false{% endif %}">
+        <div class="scroll-controls" data-setlist-name="{{ setlist.name }}" data-duration="{{ entry.song.duration_seconds|default:'' }}" data-base-bpm="{{ scroll_bpm }}" data-has-next="{% if position < total %}true{% else %}false{% endif %}" data-autoplay="{% if autoplay %}true{% else %}false{% endif %}">
             <div class="scroll-speed-control">
                 <label for="scroll-speed">Speed</label>
                 <input id="scroll-speed" class="scroll-speed" type="range" min="40" max="240" step="1" value="{{ scroll_bpm }}" aria-valuetext="{{ scroll_bpm }} beats per minute">
@@ -38,13 +38,15 @@
             <span class="scroll-status" aria-live="polite"></span>
         </div>
         <nav class="stage-nav" aria-label="Setlist navigation">
-            <form method="post" action="{% url 'setlists:stage_navigate' setlist.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="previous"><button type="submit" {% if position == 1 %}disabled{% endif %}>← Previous</button></form>
+            <form class="stage-previous-form" method="post" action="{% url 'setlists:stage_navigate' setlist.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="previous"><button type="submit" {% if position == 1 %}disabled{% endif %}>← Previous</button></form>
             <form class="stage-next-form" method="post" action="{% url 'setlists:stage_navigate' setlist.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="next"><input type="hidden" name="autoplay" value=""><button type="submit" {% if position == total %}disabled{% endif %}>Next →</button></form>
         </nav>
     </div>
-    {% if not entry.song.duration_seconds %}<p class="scroll-duration-note"><span>Add a duration (30–1800 seconds) to this song to use auto-scroll.</span> <a href="{% url 'songs:edit' entry.song.pk %}">Edit song</a></p>{% endif %}
+    <p class="scroll-duration-note" {% if entry.song.duration_seconds %}hidden{% endif %}><span>Add a duration (30–1800 seconds) to this song to use auto-scroll.</span> <a href="{% url 'songs:edit' entry.song.pk %}">Edit song</a></p>
     <div class="stage-chart" id="chart-sheet" role="region" aria-label="Stage song chart">
-        {% for block in chart_blocks %}
+        {% for item in stage_songs %}
+        <section class="stage-song" data-position="{{ item.position }}" data-title="{{ item.song.title }}" data-artist="{{ item.song.artist|default:'No artist' }}" data-key="{{ item.sounding_key }}" data-capo="{{ item.capo }}" data-bpm="{{ item.bpm }}" data-duration="{{ item.song.duration_seconds|default:'' }}" data-edit-url="{% url 'songs:edit' item.song.pk %}" {% if item.position != position %}hidden{% endif %}>
+        {% for block in item.chart_blocks %}
             {% if block.kind == 'chords' %}
                 <div class="stage-line stage-chords">{% for part in block.parts %}<span class="stage-part"><span class="stage-chord">{% if part.chord %}<button type="button" class="chord-button" data-chord="{{ part.chord }}" aria-label="Show {{ part.chord }} diagram">{{ part.chord }}</button>{% endif %}</span><span class="stage-lyric">{{ part.lyric }}</span></span>{% endfor %}</div>
             {% elif block.kind == 'tab' %}
@@ -56,6 +58,8 @@
             {% endif %}
             {% if block.warning %}<p class="stage-warning">Check chord or tab in original song.</p>{% endif %}
         {% endfor %}
+        </section>
+        {% endfor %}
     </div>
 </main>
 <div id="diagram-viewer" class="diagram-viewer" hidden role="dialog" aria-label="Chord diagram">
@@ -65,6 +69,6 @@
     <p class="diagram-status"></p>
 </div>
 {{ diagrams|json_script:'chord-diagram-data' }}
-<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-9"></script>
+<script defer src="{% static 'songs/chart-tools.js' %}?v=20261210-2"></script>
 </body>
 </html>

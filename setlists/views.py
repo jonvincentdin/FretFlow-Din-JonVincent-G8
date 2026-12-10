@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -189,15 +190,23 @@ def stage(request, pk):
     if position != active.current_position:
         active.current_position = position
         active.save(update_fields=['current_position'])
-    entry = entries[position - 1]
-    song = entry.song
-    key = entry.key_override or song.original_key
-    offset = NOTE_INDEX[key] - NOTE_INDEX[song.original_key]
-    bpm = entry.bpm_override or song.tempo_bpm or request.user.default_bpm
+    accidentals = request.user.preferred_accidentals
+    stage_songs = []
+    for number, item in enumerate(entries, start=1):
+        song = item.song
+        offset = NOTE_INDEX[item.key_override or song.original_key] - NOTE_INDEX[song.original_key]
+        stage_songs.append({
+            'position': number, 'entry': item, 'song': song,
+            'chart_blocks': transpose_chart(song.content, offset, item.capo_override or 0, accidentals),
+            'sounding_key': shift_note(song.original_key, offset, accidentals),
+            'capo': item.capo_override or 0,
+            'bpm': item.bpm_override or song.tempo_bpm or request.user.default_bpm,
+        })
+    current = stage_songs[position - 1]
     return render(request, 'setlists/stage.html', {
-        'setlist': setlist, 'entry': entry, 'position': position, 'total': len(entries),
-        'chart_blocks': transpose_chart(song.content, offset, entry.capo_override or 0, request.user.preferred_accidentals),
-        'sounding_key': shift_note(song.original_key, offset, request.user.preferred_accidentals), 'scroll_bpm': bpm,
+        'setlist': setlist, 'entry': current['entry'], 'position': position, 'total': len(entries),
+        'stage_songs': stage_songs, 'chart_blocks': current['chart_blocks'],
+        'sounding_key': current['sounding_key'], 'scroll_bpm': current['bpm'],
         'diagrams': chord_diagrams_for(request.user),
         'autoplay': request.GET.get('autoplay') == '1',
     })
@@ -211,9 +220,17 @@ def stage_navigate(request, pk):
     if not active:
         return redirect(setlist)
     direction = request.POST.get('direction')
-    delta = -1 if direction == 'previous' else 1 if direction == 'next' else 0
-    active.current_position = max(1, min(active.current_position + delta, setlist.entries.count()))
+    total = setlist.entries.count()
+    requested = request.POST.get('position', '')
+    if requested.isdigit():
+        # Sent by the preloaded Stage View, which switches songs in the browser.
+        active.current_position = max(1, min(int(requested), total))
+    else:
+        delta = -1 if direction == 'previous' else 1 if direction == 'next' else 0
+        active.current_position = max(1, min(active.current_position + delta, total))
     active.save(update_fields=['current_position'])
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return HttpResponse(status=204)
     stage_url = reverse('setlists:stage', kwargs={'pk': setlist.pk})
     if request.POST.get('autoplay') == '1':
         return redirect(f'{stage_url}?autoplay=1')

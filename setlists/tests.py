@@ -135,6 +135,20 @@ class SetlistTests(TestCase):
         self.assertContains(second, 'data-has-next="false"')
         self.assertContains(second, 'data-autoplay="true"')
 
+    def test_stage_preloads_every_song_and_syncs_position_without_reload(self):
+        self.add(self.song1)
+        self.add(self.song2)
+        self.client.post(reverse('setlists:stage_start', args=[self.setlist.pk]))
+        stage = self.client.get(reverse('setlists:stage', args=[self.setlist.pk]))
+        self.assertContains(stage, 'class="stage-song"', count=2)
+        self.assertContains(stage, 'data-title="Second song"')
+        nav = reverse('setlists:stage_navigate', args=[self.setlist.pk])
+        response = self.client.post(nav, {'direction': 'next', 'position': '2'}, HTTP_X_REQUESTED_WITH='fetch')
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(StageSession.objects.get(owner=self.member, status='active').current_position, 2)
+        self.client.post(nav, {'position': '99'}, HTTP_X_REQUESTED_WITH='fetch')
+        self.assertEqual(StageSession.objects.get(owner=self.member, status='active').current_position, 2)
+
     def test_stage_session_ends_on_exit_or_logout(self):
         self.add(self.song1)
         self.client.post(reverse('setlists:stage_start', args=[self.setlist.pk]))

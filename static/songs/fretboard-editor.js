@@ -14,7 +14,6 @@
   };
   const grid = document.getElementById('fretboard-grid');
   const heads = document.getElementById('fretboard-strings');
-  const labels = document.getElementById('fretboard-fret-labels');
   const position = document.getElementById('first-fret');
   const barreEnabled = document.getElementById('barre-enabled');
   const barreControls = document.getElementById('barre-controls');
@@ -45,13 +44,12 @@
   const draw = () => {
     heads.replaceChildren();
     grid.replaceChildren();
-    labels.replaceChildren();
     names.forEach((name, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'string-marker';
       const symbol = strings[index] < 0 ? '×' : strings[index] === 0 ? '○' : '●';
-      button.innerHTML = `<span class="string-name"></span><span class="string-symbol"></span>`;
+      button.innerHTML = `<span class="string-symbol"></span><span class="string-name"></span>`;
       button.querySelector('.string-name').textContent = shortNames[index];
       button.querySelector('.string-symbol').textContent = symbol;
       button.setAttribute('aria-label', `${name} string: ${strings[index] < 0 ? 'muted' : strings[index] === 0 ? 'open' : `fret ${strings[index]}`}. Click to switch to ${strings[index] === 0 ? 'muted' : 'open'}.`);
@@ -64,13 +62,12 @@
     });
     for (let row = 1; row <= 5; row++) {
       const fret = Number(position.value) + row - 1;
-      const label = document.createElement('span');
-      label.textContent = fret;
-      labels.append(label);
       names.forEach((name, index) => {
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'fret-cell';
+        cell.style.gridRow = index + 1;
+        cell.style.gridColumn = 6 - row;
         const selected = strings[index] === fret;
         cell.setAttribute('aria-label', `${name} string, fret ${fret}${selected ? `, finger ${fingers[index]} selected` : ''}`);
         cell.setAttribute('aria-pressed', selected ? 'true' : 'false');
