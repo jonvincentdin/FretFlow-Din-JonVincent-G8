@@ -15,4 +15,16 @@
             <div><dt>Saved songs</dt><dd>{{ song_count }}</dd></div>
         </dl>
     </section>
+    <section class="account-role-panel" aria-labelledby="account-role-title">
+        <div><h2 id="account-role-title">Change account role</h2><p class="muted">Admins can manage the preset library and account directory. Members can manage their own songs and setlists.</p></div>
+        {% if can_change_role %}
+            <form method="post" class="account-role-form">
+                {% csrf_token %}
+                <div class="field"><label for="{{ role_form.role.id_for_label }}">{{ role_form.role.label }}</label>{{ role_form.role }}{{ role_form.role.errors }}</div>
+                <button class="button" type="submit">Save role</button>
+            </form>
+        {% else %}
+            <p class="account-role-notice">{{ role_notice }}</p>
+        {% endif %}
+    </section>
 {% endblock %}

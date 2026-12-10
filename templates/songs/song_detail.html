@@ -55,4 +55,4 @@
     </details>{% endif %}
     <div class="song-footer"><span class="muted">Last edited {{ song.updated_at|date:'M j, Y' }}</span><a class="danger-link" href="{% url 'songs:delete' song.pk %}">Delete song</a></div>
 {% endblock %}
-{% block extra_js %}{% load static %}<script defer src="{% static 'songs/chart-tools.js' %}?v=20261208-9"></script>{% endblock %}
+{% block extra_js %}{% load static %}<script defer src="{% static 'songs/chart-tools.js' %}?v=20261210-2"></script>{% endblock %}

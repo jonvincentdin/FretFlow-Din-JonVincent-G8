@@ -28,6 +28,7 @@
     const status = viewer.querySelector('.diagram-status');
     const svgNS = 'http://www.w3.org/2000/svg';
     let lastButton;
+    let restoringFocus = false;
     const element = (tag, attrs = {}) => {
       const node = document.createElementNS(svgNS, tag);
       Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
@@ -80,11 +81,21 @@
     }
     document.querySelectorAll('.chord-button').forEach(button => {
       button.addEventListener('mouseenter', () => showDiagram(button));
-      button.addEventListener('focus', () => showDiagram(button));
+      button.addEventListener('focus', () => { if (!restoringFocus) showDiagram(button); });
       button.addEventListener('click', () => showDiagram(button, true));
     });
-    viewer.querySelector('.diagram-close').addEventListener('click', () => { viewer.hidden = true; lastButton?.focus(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !viewer.hidden) { viewer.hidden = true; lastButton?.focus(); } });
+    const closeViewer = () => {
+      viewer.hidden = true;
+      // Returning focus must not trigger the chord's focus handler and reopen the diagram.
+      restoringFocus = true;
+      lastButton?.focus({preventScroll: true});
+      restoringFocus = false;
+    };
+    viewer.querySelector('.diagram-close').addEventListener('click', closeViewer);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !viewer.hidden) closeViewer(); });
+    document.addEventListener('click', event => {
+      if (!viewer.hidden && !viewer.contains(event.target) && !event.target.closest('.chord-button')) viewer.hidden = true;
+    });
   }
 
   const controls = document.querySelector('.scroll-controls');
@@ -94,11 +105,15 @@
   const speedInput = controls.querySelector('.scroll-speed');
   const speedValue = controls.querySelector('.scroll-speed-value');
   const statusEl = controls.querySelector('.scroll-status');
-  const baseBpm = Number(controls.dataset.baseBpm) || 100;
-  const duration = Number(controls.dataset.duration) || 0;
-  const hasNext = controls.dataset.hasNext === 'true';
+  let baseBpm = Number(controls.dataset.baseBpm) || 100;
+  let duration = Number(controls.dataset.duration) || 0;
+  let hasNext = controls.dataset.hasNext === 'true';
   const autoplay = controls.dataset.autoplay === 'true';
   const nextForm = document.querySelector('.stage-next-form');
+  const previousForm = document.querySelector('.stage-previous-form');
+  // Setlist Stage View preloads every song; switching just swaps which one is visible.
+  const stageSongs = [...chart.querySelectorAll('.stage-song')];
+  let currentPosition = Number(stageSongs.find(song => !song.hidden)?.dataset.position) || 1;
   const speed = () => Number(speedInput.value);
   speedInput.addEventListener('input', () => {
     speedValue.textContent = `${speed()} BPM`;
@@ -123,6 +138,7 @@
     }, 1000);
     advanceTimer = setTimeout(() => {
       cancelAdvance();
+      if (stageSongs.length) { goTo(currentPosition + 1, true); return; }
       const autoplayField = nextForm.querySelector('[name="autoplay"]');
       if (autoplayField) autoplayField.value = '1';
       if (typeof nextForm.requestSubmit === 'function') nextForm.requestSubmit();
@@ -145,7 +161,7 @@
       window.scrollTo({top: scrollPosition, behavior: 'instant'});
     }
     previous = now;
-    if (window.scrollY >= target - 1) {
+    if (window.scrollY >= target - 1 || scrollPosition >= target - 0.5) {
       pause(true);
       if (hasNext && nextForm) scheduleNextSong();
       return;
@@ -190,6 +206,57 @@
       if (frame !== null) pause();
     }
   });
+  const validDuration = () => Number.isFinite(duration) && duration >= 30 && duration <= 1800;
+  const setText = (selector, text) => { const node = document.querySelector(selector); if (node) node.textContent = text; };
+  function syncPosition(position) {
+    if (!nextForm) return;
+    const body = new FormData(nextForm);
+    body.set('position', position);
+    body.set('autoplay', '');
+    fetch(nextForm.action, {method: 'POST', body, credentials: 'same-origin', keepalive: true, headers: {'X-Requested-With': 'fetch'}}).catch(() => {});
+  }
+  function goTo(position, autoplayNext = false) {
+    const song = stageSongs[position - 1];
+    if (!song || position === currentPosition) return;
+    cancelAdvance();
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null; previous = null; baseRate = null;
+    stageSongs.forEach(item => { item.hidden = item !== song; });
+    currentPosition = position;
+    const info = song.dataset;
+    duration = Number(info.duration) || 0;
+    hasNext = position < stageSongs.length;
+    baseBpm = Number(info.bpm) || 100;
+    controls.dataset.duration = info.duration;
+    controls.dataset.baseBpm = baseBpm;
+    controls.dataset.hasNext = String(hasNext);
+    speedInput.value = baseBpm;
+    speedValue.textContent = `${baseBpm} BPM`;
+    speedInput.setAttribute('aria-valuetext', `${baseBpm} beats per minute`);
+    setText('.stage-position', position);
+    setText('.stage-song-title', info.title);
+    setText('.stage-meta-artist', info.artist);
+    setText('.stage-meta-key', `Key ${info.key}`);
+    setText('.stage-meta-capo', `Capo ${info.capo}`);
+    setText('.stage-meta-bpm', `${baseBpm} BPM`);
+    document.title = `${info.title} · Stage View · FretFlow`;
+    button.disabled = !validDuration();
+    button.textContent = 'Start auto-scroll';
+    const note = document.querySelector('.scroll-duration-note');
+    if (note) { note.hidden = !button.disabled; const link = note.querySelector('a'); if (link) link.href = info.editUrl; }
+    const previousButton = previousForm?.querySelector('button');
+    const nextButton = nextForm?.querySelector('button');
+    if (previousButton) previousButton.disabled = position === 1;
+    if (nextButton) nextButton.disabled = !hasNext;
+    if (viewer) viewer.hidden = true;
+    window.scrollTo({top: 0, behavior: 'instant'});
+    syncPosition(position);
+    if (autoplayNext && !button.disabled) requestAnimationFrame(() => startAutoScroll());
+  }
+  if (stageSongs.length) {
+    previousForm?.addEventListener('submit', event => { event.preventDefault(); goTo(currentPosition - 1); });
+    nextForm?.addEventListener('submit', event => { event.preventDefault(); goTo(currentPosition + 1); });
+  }
   if (autoplay && !button.disabled && Number.isFinite(duration) && duration >= 30 && duration <= 1800) {
     startAutoScroll();
   }

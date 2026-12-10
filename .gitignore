@@ -17,3 +17,4 @@ supabase/.temp/
 *.[mM][dD]
 !README.md
 .tmp/
+docs/presentation/

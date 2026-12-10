@@ -37,8 +37,8 @@
                     <label class="fret-position">First visible fret <select id="first-fret" aria-label="First visible fret">{% for fret in '123456789' %}<option value="{{ fret }}">{{ fret }}</option>{% endfor %}<option value="10">10</option><option value="11">11</option></select></label>
                     <button type="button" class="button button-secondary" id="clear-voicing">Clear</button>
                 </div>
-                <div class="fretboard-scroller"><div class="fretboard-editor" aria-label="Interactive six string guitar fretboard"><div class="fretboard-strings" id="fretboard-strings"></div><div class="fretboard-body"><div class="fretboard-fret-labels" id="fretboard-fret-labels"></div><div class="fretboard-grid" id="fretboard-grid"></div></div></div></div>
-                <p class="fretboard-help muted">Low E is on the left; high e is on the right. Finger numbers appear on the dots.</p>
+                <div class="fretboard-scroller"><div class="fretboard-editor" aria-label="Interactive six string guitar fretboard"><div class="fretboard-body"><div class="fretboard-grid" id="fretboard-grid"></div></div><div class="fretboard-strings" id="fretboard-strings"></div></div></div>
+                <p class="fretboard-help muted">Low E is on top; high e is on the bottom. The nut is on the right, next to the string names.</p>
             </div>
             <div class="barre-panel">
                 <h3>Barre</h3><p class="muted">Optional. Hold one finger across two or more strings.</p>
@@ -59,4 +59,4 @@
 </section>
 {{ diagram_data|json_script:'diagram-editor-data' }}
 {% endblock %}
-{% block extra_js %}<script defer src="{% static 'songs/fretboard-editor.js' %}?v=20261208-1"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'songs/fretboard-editor.js' %}?v=20261210-1"></script>{% endblock %}

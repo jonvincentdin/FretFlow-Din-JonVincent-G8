@@ -396,3 +396,5 @@ main {
     .stage-nav form { flex: 1; }
     .stage-nav button { width: 100%; }
 }
+
+.stage-song[hidden], .scroll-duration-note[hidden] { display: none; }

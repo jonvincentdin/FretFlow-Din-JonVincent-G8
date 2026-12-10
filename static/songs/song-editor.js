@@ -170,7 +170,7 @@
     renderAll(); sync();
     feedback.textContent = 'Chord removed.';
   }
-  function showPicker(blockId, offset, anchor) {
+  function showPicker(blockId, offset) {
     pendingTarget = {blockId, offset};
     const line = findBlock(blockId);
     const existing = line?.chords.find(chord => chord.offset === offset);
@@ -184,10 +184,6 @@
       palette.append(button);
     });
     picker.hidden = false;
-    const editorRect = editor.getBoundingClientRect();
-    const rect = anchor.getBoundingClientRect();
-    picker.style.top = `${rect.bottom - editorRect.top + 8}px`;
-    picker.style.left = `${Math.max(0, Math.min(rect.left - editorRect.left, editor.clientWidth - 320))}px`;
   }
   function dragPayload(event, chordId) {
     dragging = {type: 'placed', id: chordId};
@@ -206,7 +202,7 @@
       button.addEventListener('click', event => {
         event.stopPropagation();
         selected = {type: 'placed', id: chord.id};
-        showPicker(line.id, chord.offset, button);
+        showPicker(line.id, chord.offset);
         feedback.textContent = `${chord.name} selected. Click the chord lane to move it, or choose a replacement.`;
       });
       button.addEventListener('dragstart', event => dragPayload(event, chord.id));
@@ -344,14 +340,14 @@
       if (event.target !== layer) return;
       const offset = offsetAtX(input, event.clientX);
       if (selected?.type === 'placed') place(block.id, offset, selected);
-      else showPicker(block.id, offset, layer);
+      else showPicker(block.id, offset);
     });
     layer.addEventListener('keydown', event => {
       if (event.target !== layer || !['Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       const offset = Math.min(block.text.length, input.selectionStart || 0);
       if (selected?.type === 'placed') place(block.id, offset, selected);
-      else showPicker(block.id, offset, layer);
+      else showPicker(block.id, offset);
     });
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); splitLine(block, input); }

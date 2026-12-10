@@ -99,3 +99,20 @@ class ProfileForm(forms.ModelForm):
         if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError('An account already uses this email. Choose another.')
         return email
+
+
+class AccountRoleForm(forms.Form):
+    role = forms.ChoiceField(
+        label='Account role',
+        choices=(('member', 'Member'), ('admin', 'Admin')),
+    )
+
+    def __init__(self, *args, account, **kwargs):
+        self.account = account
+        kwargs.setdefault('initial', {'role': 'admin' if account.is_staff else 'member'})
+        super().__init__(*args, **kwargs)
+
+    def save(self):
+        self.account.is_staff = self.cleaned_data['role'] == 'admin'
+        self.account.save(update_fields=['is_staff'])
+        return self.account
